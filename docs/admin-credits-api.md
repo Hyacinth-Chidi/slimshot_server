@@ -251,12 +251,17 @@ Unknown id → `404 NOT_FOUND`.
 The user's credit history, newest first, same paging as the list:
 
 ```json
-{ "items": [{ "id": "…", "type": "rewarded_ad", "amount": 5, "balanceAfter": 125, "createdAt": "…" }], "nextCursor": null }
+{ "items": [{ "id": "…", "type": "rewarded_ad", "amount": 5, "balanceAfter": 125, "createdAt": "…", "feature": null }], "nextCursor": null }
 ```
 
 `type` is one of `signup_bonus`, `referral_inviter`, `referral_invitee`, `rewarded_ad`,
 `feature_charge` (negative), `feature_refund`, `admin_adjustment`, `account_deleted`
 (negative: the balance forfeited on deletion), `purchase` (reserved).
+
+`feature` names the paid feature a `feature_charge` or `feature_refund` was for:
+`auto_captions` or `text_to_speech`. It is `null` on every other entry, and on a charge or
+refund the ledger cannot place (a server older than this field sends none at all). A refund's
+feature is its charge's: the two share the job id as their reference.
 
 ### `POST /users/{id}/adjustments` (`users.manage`) → `200`
 

@@ -191,7 +191,7 @@ Console's account deletion field.
   ```json
   {
     "items": [
-      { "id": "cm1…", "type": "feature_charge", "amount": -6, "balanceAfter": 94, "createdAt": "2026-10-03T12:00:00.000Z" }
+      { "id": "cm1…", "type": "feature_charge", "amount": -6, "balanceAfter": 94, "createdAt": "2026-10-03T12:00:00.000Z", "feature": "text_to_speech" }
     ],
     "nextCursor": "cm1…"
   }
@@ -203,6 +203,11 @@ Console's account deletion field.
   `feature_refund` (a failed job gave its credits back), `admin_adjustment` (support changed the
   balance), `account_deleted` (credits forfeited on deletion), `purchase` (reserved for payments),
   `daily_reward` (claimed credits, §14).
+- `feature` says which paid feature a `feature_charge` or `feature_refund` was for:
+  `auto_captions` or `text_to_speech`. It is `null` on every other entry and on one the server
+  cannot place; a server older than this field sends no `feature` at all. Name the entry by it
+  ("Auto captions", "Text to speech"), never by `type` alone: a charge is no longer always a
+  caption.
 
 ## 11. Price quote
 
