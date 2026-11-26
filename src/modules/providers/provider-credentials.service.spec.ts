@@ -326,13 +326,83 @@ describe('ProviderCredentialsService for text to speech', () => {
 
   it('the active voice provider is its own', async () => {
     const captionsOnly = build([{ provider: ProviderKind.xai, key: 'xai-stt-key-1', isActive: true }]);
-    await expect(captionsOnly.svc.getActiveTextToSpeech()).resolves.toBeNull();
+    await expect(captionsOnly.svc.textToSpeech(ProviderKind.xai, { activeOnly: true })).resolves.toBeNull();
+    await expect(captionsOnly.svc.textToSpeech(ProviderKind.xai, { activeOnly: false })).resolves.toBeNull();
 
     const voices = build([{ provider: ProviderKind.xai, key: 'xai-voice-key-1', isActive: true, capability: TTS }]);
-    await expect(voices.svc.getActiveTextToSpeech()).resolves.toEqual({
+    await expect(voices.svc.textToSpeech(ProviderKind.xai, { activeOnly: true })).resolves.toEqual({
       adapter: voices.voiceAdapters.xai,
       apiKey: 'xai-voice-key-1',
     });
     await expect(voices.svc.getActive(STT)).resolves.toBeNull();
+  });
+
+  it('turning on a text-to-speech provider leaves the other on', async () => {
+    const { svc, rows } = build([
+      { provider: ProviderKind.xai, key: 'xai-voice-key-1', isActive: true, capability: TTS },
+      { provider: ProviderKind.elevenlabs, key: 'el-voice-key-1', capability: TTS },
+    ]);
+    const list = await svc.activate(ProviderKind.elevenlabs, TTS, 'admin-1');
+
+    expect(rows.filter((r) => r.isActive).map((r) => r.provider)).toEqual(['xai', 'elevenlabs']);
+    expect(list.filter((s) => s.active).map((s) => s.provider)).toEqual(['xai', 'elevenlabs']);
+  });
+
+  it("textToSpeech gives a provider's key, on or off", async () => {
+    const { svc, voiceAdapters } = build([
+      { provider: ProviderKind.elevenlabs, key: 'el-voice-key-1', capability: TTS },
+    ]);
+    await expect(svc.textToSpeech(ProviderKind.elevenlabs, { activeOnly: false })).resolves.toEqual({
+      adapter: voiceAdapters.elevenlabs,
+      apiKey: 'el-voice-key-1',
+    });
+    await expect(svc.textToSpeech(ProviderKind.elevenlabs, { activeOnly: true })).resolves.toBeNull();
+    await expect(svc.textToSpeech(ProviderKind.xai, { activeOnly: false })).resolves.toBeNull();
+  });
+
+  it('activeTextToSpeechProviders lists the providers on', async () => {
+    const both = build([
+      { provider: ProviderKind.elevenlabs, key: 'el-voice-key-1', isActive: true, capability: TTS },
+      { provider: ProviderKind.xai, key: 'xai-voice-key-1', isActive: true, capability: TTS },
+      { provider: ProviderKind.deepgram, key: 'dg-secret-key-1', isActive: true },
+    ]);
+    await expect(both.svc.activeTextToSpeechProviders()).resolves.toEqual(['xai', 'elevenlabs']);
+
+    const none = build([{ provider: ProviderKind.xai, key: 'xai-voice-key-1', capability: TTS }]);
+    await expect(none.svc.activeTextToSpeechProviders()).resolves.toEqual([]);
+  });
+
+  it('a provider turned off is seen at once', async () => {
+    const { svc } = build([{ provider: ProviderKind.xai, key: 'xai-voice-key-1', isActive: true, capability: TTS }]);
+    await expect(svc.textToSpeech(ProviderKind.xai, { activeOnly: true })).resolves.toMatchObject({
+      apiKey: 'xai-voice-key-1',
+    });
+
+    await svc.deactivate(ProviderKind.xai, TTS, 'admin-1');
+    await expect(svc.textToSpeech(ProviderKind.xai, { activeOnly: true })).resolves.toBeNull();
+    await expect(svc.activeTextToSpeechProviders()).resolves.toEqual([]);
+  });
+
+  it('reads the voice keys once a minute, and a replaced key at once', async () => {
+    const now = jest.spyOn(Date, 'now').mockReturnValue(1_000_000);
+    try {
+      const { svc, prisma } = build([
+        { provider: ProviderKind.xai, key: 'xai-voice-key-1', isActive: true, capability: TTS },
+      ]);
+      await svc.textToSpeech(ProviderKind.xai, { activeOnly: true });
+      await svc.activeTextToSpeechProviders();
+      expect(prisma.providerCredential.findMany).toHaveBeenCalledTimes(1);
+
+      now.mockReturnValue(1_000_000 + 60_001);
+      await svc.textToSpeech(ProviderKind.xai, { activeOnly: true });
+      expect(prisma.providerCredential.findMany).toHaveBeenCalledTimes(2);
+
+      await svc.setKey(ProviderKind.xai, TTS, 'xai-voice-key-2', 'admin-1');
+      await expect(svc.textToSpeech(ProviderKind.xai, { activeOnly: true })).resolves.toMatchObject({
+        apiKey: 'xai-voice-key-2',
+      });
+    } finally {
+      now.mockRestore();
+    }
   });
 });

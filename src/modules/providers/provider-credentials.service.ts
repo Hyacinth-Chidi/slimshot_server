@@ -32,10 +32,23 @@ const CAPABILITY_NAMES: Record<ProviderCapability, string> = {
   [ProviderCapability.text_to_speech]: 'text to speech',
 };
 
+/**
+ * Capabilities that may have more than one provider on: each voice speaks
+ * through its own provider. Every other capability has one, which the database
+ * enforces (the partial unique index `ProviderCredential_one_active`).
+ */
+const MANY_ACTIVE: ReadonlySet<ProviderCapability> = new Set([ProviderCapability.text_to_speech]);
+
 /** The decrypted key of a capability's active provider, as cached. */
 interface ActiveKey {
   provider: ProviderKind;
   apiKey: string;
+}
+
+/** A saved text-to-speech key, decrypted, and whether its provider is on. */
+interface VoiceKey {
+  apiKey: string;
+  isActive: boolean;
 }
 
 const ACTIVE_CACHE_MS = 60_000;
@@ -53,6 +66,8 @@ export class ProviderCredentialsService {
   // change below clears this, so a replaced key or a switched provider is
   // used by the very next job.
   private readonly activeCache = new Map<ProviderCapability, { value: ActiveKey | null; expiresAt: number }>();
+  // Text to speech may have more than one provider on, so its keys are kept by provider.
+  private voiceCache: { value: ReadonlyMap<ProviderKind, VoiceKey>; expiresAt: number } | null = null;
 
   constructor(
     private readonly prisma: PrismaService,
@@ -111,7 +126,7 @@ export class ProviderCredentialsService {
       update: { apiKeyCipher: sealed.cipher, keyVersion: sealed.keyVersion, updatedById: adminId },
       select: { id: true },
     });
-    this.activeCache.clear();
+    this.clearCaches();
 
     await this.audit.record({
       actorId: adminId,
@@ -131,7 +146,7 @@ export class ProviderCredentialsService {
     const { count } = await this.prisma.providerCredential.deleteMany({
       where: { provider, capability },
     });
-    this.activeCache.clear();
+    this.clearCaches();
     if (count === 0) return;
 
     await this.audit.record({
@@ -160,19 +175,24 @@ export class ProviderCredentialsService {
     }
 
     if (!row.isActive) {
-      // Deactivate first, in the same transaction: the partial unique index
-      // refuses two active rows even for an instant.
+      // Where one provider is on, the others go off first, in the same
+      // transaction: the partial unique index refuses two active rows even for
+      // an instant. Text to speech leaves them on.
       await this.prisma.$transaction([
-        this.prisma.providerCredential.updateMany({
-          where: { capability, isActive: true },
-          data: { isActive: false, updatedById: adminId },
-        }),
+        ...(MANY_ACTIVE.has(capability)
+          ? []
+          : [
+              this.prisma.providerCredential.updateMany({
+                where: { capability, isActive: true },
+                data: { isActive: false, updatedById: adminId },
+              }),
+            ]),
         this.prisma.providerCredential.update({
           where: { id: row.id },
           data: { isActive: true, updatedById: adminId },
         }),
       ]);
-      this.activeCache.clear();
+      this.clearCaches();
 
       await this.audit.record({
         actorId: adminId,
@@ -198,7 +218,7 @@ export class ProviderCredentialsService {
     });
 
     if (count > 0) {
-      this.activeCache.clear();
+      this.clearCaches();
       await this.audit.record({
         actorId: adminId,
         actorType: 'admin',
@@ -239,6 +259,45 @@ export class ProviderCredentialsService {
     return key ? { adapter: this.registry.textToSpeechFor(key.provider), apiKey: key.apiKey } : null;
   }
 
+  /**
+   * A text-to-speech provider's adapter and key, or null with no key saved —
+   * and, when [activeOnly], while it is switched off. Samples and Sync take a
+   * provider's key on or off, so its voices can be prepared before it goes on;
+   * jobs and the app's list take only a provider that is on.
+   */
+  async textToSpeech(
+    provider: ProviderKind,
+    { activeOnly }: { activeOnly: boolean },
+  ): Promise<ActiveVoiceProvider | null> {
+    const key = (await this.voiceKeys()).get(provider);
+    if (!key || (activeOnly && !key.isActive)) return null;
+    return { adapter: this.registry.textToSpeechFor(provider), apiKey: key.apiKey };
+  }
+
+  /** The text-to-speech providers switched on, in CAPABLE_PROVIDERS' order. */
+  async activeTextToSpeechProviders(): Promise<ProviderKind[]> {
+    const keys = await this.voiceKeys();
+    return CAPABLE_PROVIDERS[ProviderCapability.text_to_speech].filter((p) => keys.get(p)?.isActive === true);
+  }
+
+  /** Every saved text-to-speech key, decrypted, in one read — cached as the active keys are. */
+  private async voiceKeys(): Promise<ReadonlyMap<ProviderKind, VoiceKey>> {
+    if (this.voiceCache && this.voiceCache.expiresAt > Date.now()) return this.voiceCache.value;
+
+    const rows = await this.prisma.providerCredential.findMany({
+      where: { capability: ProviderCapability.text_to_speech },
+      select: { provider: true, isActive: true, apiKeyCipher: true, keyVersion: true },
+    });
+    const value = new Map<ProviderKind, VoiceKey>(
+      rows.map((r) => [
+        r.provider,
+        { isActive: r.isActive, apiKey: this.crypto.decrypt({ cipher: r.apiKeyCipher, keyVersion: r.keyVersion }) },
+      ]),
+    );
+    this.voiceCache = { value, expiresAt: Date.now() + ACTIVE_CACHE_MS };
+    return value;
+  }
+
   private async activeKey(capability: ProviderCapability): Promise<ActiveKey | null> {
     const cached = this.activeCache.get(capability);
     if (cached && cached.expiresAt > Date.now()) return cached.value;
@@ -256,6 +315,12 @@ export class ProviderCredentialsService {
 
     this.activeCache.set(capability, { value, expiresAt: Date.now() + ACTIVE_CACHE_MS });
     return value;
+  }
+
+  /** Every change to a key or a switch empties both caches, so the very next call reads it. */
+  private clearCaches(): void {
+    this.activeCache.clear();
+    this.voiceCache = null;
   }
 
   /** A key is only ever taken for a provider that can do the job. */
