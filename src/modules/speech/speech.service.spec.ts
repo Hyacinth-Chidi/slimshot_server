@@ -20,7 +20,7 @@ interface FakeJob {
   getState: () => Promise<string>;
 }
 
-function build({ active = true, credits = 3, replayed = false } = {}) {
+function build({ credits = 3, replayed = false } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'speech-'));
   const jobs = new Map<string, FakeJob>();
   const queue = {
@@ -31,9 +31,13 @@ function build({ active = true, credits = 3, replayed = false } = {}) {
       return job;
     }),
   };
-  const credentials = { getActiveTextToSpeech: jest.fn(async () => (active ? { adapter: {}, apiKey: 'k' } : null)) };
+  // voiceForJob answers only a voice switched on whose provider is on (VoicesService pins that).
+  const offered: Record<string, { id: string; provider: string; providerVoiceId: string }> = {
+    v1: { id: 'v1', provider: 'xai', providerVoiceId: 'eve' },
+    v2: { id: 'v2', provider: 'elevenlabs', providerVoiceId: 'a1' },
+  };
   const voices = {
-    voiceForJob: jest.fn(async (id: string) => (id === 'v1' ? { id: 'v1', providerVoiceId: 'eve' } : null)),
+    voiceForJob: jest.fn(async (id: string) => offered[id] ?? null),
   };
   const pricing = { price: jest.fn(async () => ({ credits, rule: { id: 'r1', version: 2 } })) };
   const ledger = { post: jest.fn(async () => ({ transaction: { balanceAfter: 37 }, replayed })) };
@@ -41,7 +45,6 @@ function build({ active = true, credits = 3, replayed = false } = {}) {
   const cfg = { tmpDir: dir, keepMinutes: 60, maxItems: 100, maxItemCharacters: 2000, maxRequestCharacters: 20000 };
   const svc = new SpeechService(
     queue as never,
-    credentials as never,
     voices as never,
     pricing as never,
     ledger as never,
@@ -96,11 +99,14 @@ describe('SpeechService.start', () => {
     cleanup();
   });
 
-  it('refuses when no voice provider is active', async () => {
-    const { svc, cleanup } = build({ active: false });
-    const error = await errorOf(svc.start(user(), { voiceId: 'v1', items: items('hi') }, KEY));
-    expect(error.getStatus()).toBe(503);
-    expect(error.getResponse()).toMatchObject({ code: 'TTS_UNAVAILABLE' });
+  it("the job carries the voice's provider", async () => {
+    const { svc, queue, cleanup } = build();
+    await svc.start(user(), { voiceId: 'v2', items: items('Hello') }, KEY);
+    expect(queue.add).toHaveBeenCalledWith(
+      'synthesize',
+      expect.objectContaining({ voiceId: 'v2', provider: 'elevenlabs', providerVoiceId: 'a1' }),
+      expect.anything(),
+    );
     cleanup();
   });
 
@@ -121,7 +127,14 @@ describe('SpeechService.start', () => {
     );
     expect(queue.add).toHaveBeenCalledWith(
       'synthesize',
-      { userId: 'u1', voiceId: 'v1', providerVoiceId: 'eve', items: [{ id: 't1', text: 'Hello' }], credits: 3 },
+      {
+        userId: 'u1',
+        voiceId: 'v1',
+        provider: 'xai',
+        providerVoiceId: 'eve',
+        items: [{ id: 't1', text: 'Hello' }],
+        credits: 3,
+      },
       expect.objectContaining({ jobId }),
     );
     expect(ledger.post.mock.invocationCallOrder[0]).toBeLessThan(queue.add.mock.invocationCallOrder[0]);

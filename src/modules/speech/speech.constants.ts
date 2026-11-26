@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 
 import { ErrorCode } from '../../core/errors/error-codes';
+import type { ProviderKind } from '../../generated/prisma/enums';
 
 export const QUEUE_SPEECH = 'speech';
 
@@ -22,6 +23,11 @@ export interface SpeechItem {
 export interface SpeechJobData {
   userId: string;
   voiceId: string;
+  /**
+   * The voice's provider when the job was accepted: the job speaks through it.
+   * A job queued before 2026-11-26 has none and is xAI's, the only provider there was.
+   */
+  provider?: ProviderKind;
   /** The provider's id for the voice, taken when the job was accepted. */
   providerVoiceId: string;
   items: SpeechItem[];

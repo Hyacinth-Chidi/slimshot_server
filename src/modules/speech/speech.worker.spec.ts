@@ -41,24 +41,30 @@ const ITEMS = [
   { id: 'b', text: 'Second line.' },
 ];
 
-function build(synthesize: jest.Mock | null) {
+/**
+ * [synthesize]: xAI's voice, or null while xAI is off; [elevenlabs]: ElevenLabs',
+ * off when left out. A job is xAI's unless [job] is given other data.
+ */
+function build(synthesize: jest.Mock | null, { elevenlabs }: { elevenlabs?: jest.Mock } = {}) {
   const tmpDir = mkdtempSync(join(tmpdir(), 'speech-worker-'));
+  const on: Record<string, { adapter: { kind: string; synthesize: jest.Mock }; apiKey: string } | undefined> = {
+    xai: synthesize ? { adapter: { kind: 'xai', synthesize }, apiKey: 'xai-key-123' } : undefined,
+    elevenlabs: elevenlabs ? { adapter: { kind: 'elevenlabs', synthesize: elevenlabs }, apiKey: 'el-key-456' } : undefined,
+  };
   const credentials = {
-    getActiveTextToSpeech: jest.fn(async () =>
-      synthesize ? { adapter: { kind: 'xai', synthesize }, apiKey: 'xai-key-123' } : null,
-    ),
+    textToSpeech: jest.fn(async (provider: string, _opts: { activeOnly: boolean }) => on[provider] ?? null),
   };
   const refunds = { refund: jest.fn(async () => undefined) };
   const worker = new SpeechWorker(credentials as never, refunds as never, { tmpDir, concurrency: 3 } as never);
-  const job = (attemptsMade = 0) =>
+  const job = (attemptsMade = 0, data: Record<string, unknown> = { provider: 'xai' }) =>
     ({
       id: JOB_ID,
-      data: { userId: 'u1', voiceId: 'v1', providerVoiceId: 'eve', items: ITEMS, credits: 5 },
+      data: { userId: 'u1', voiceId: 'v1', providerVoiceId: 'eve', items: ITEMS, credits: 5, ...data },
       attemptsMade,
       opts: { attempts: 2 },
     }) as never;
   const dir = join(tmpDir, JOB_ID);
-  return { worker, job, dir, refunds, cleanup: () => rmSync(tmpDir, { recursive: true, force: true }) };
+  return { worker, job, dir, refunds, credentials, cleanup: () => rmSync(tmpDir, { recursive: true, force: true }) };
 }
 
 const spoken = (text: string) => Buffer.from(`mp3:${text}`);
@@ -116,6 +122,43 @@ describe('SpeechWorker.process', () => {
     expect(error).toBeInstanceOf(UnrecoverableError);
     expect((error as Error).message).toMatch(/^TTS_UNAVAILABLE: /);
     expect(refunds.refund).toHaveBeenCalledWith('u1', JOB_ID, 5, 'job_failed');
+    cleanup();
+
+    // Its own provider off and another on: the job never speaks through the other.
+    const xai = jest.fn(async (input: { text: string }) => spoken(input.text));
+    const other = build(xai);
+    const failed = await other.worker
+      .process(other.job(0, { provider: 'elevenlabs', providerVoiceId: 'a1' }))
+      .catch((e: unknown) => e);
+    expect(failed).toBeInstanceOf(UnrecoverableError);
+    expect((failed as Error).message).toMatch(/^TTS_UNAVAILABLE: /);
+    expect(xai).not.toHaveBeenCalled();
+    expect(other.refunds.refund).toHaveBeenCalledWith('u1', JOB_ID, 5, 'job_failed');
+    other.cleanup();
+  });
+
+  it("speaks through the job's provider", async () => {
+    const xai = jest.fn(async (input: { text: string }) => spoken(input.text));
+    const elevenlabs = jest.fn(async (input: { text: string }) => spoken(input.text));
+    const { worker, job, credentials, cleanup } = build(xai, { elevenlabs });
+
+    await worker.process(job(0, { provider: 'elevenlabs', providerVoiceId: 'a1' }));
+
+    expect(credentials.textToSpeech).toHaveBeenCalledWith('elevenlabs', { activeOnly: true });
+    expect(elevenlabs).toHaveBeenCalledWith({ text: 'Hello there.', voiceId: 'a1' }, 'el-key-456');
+    expect(elevenlabs).toHaveBeenCalledTimes(2);
+    expect(xai).not.toHaveBeenCalled();
+    cleanup();
+  });
+
+  it("a job queued before the change is xAI's", async () => {
+    const xai = jest.fn(async (input: { text: string }) => spoken(input.text));
+    const { worker, job, credentials, cleanup } = build(xai);
+
+    await worker.process(job(0, {}));
+
+    expect(credentials.textToSpeech).toHaveBeenCalledWith('xai', { activeOnly: true });
+    expect(xai).toHaveBeenCalledWith({ text: 'Hello there.', voiceId: 'eve' }, 'xai-key-123');
     cleanup();
   });
 

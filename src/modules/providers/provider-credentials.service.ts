@@ -253,12 +253,6 @@ export class ProviderCredentialsService {
     return key ? { adapter: this.registry.speechToTextFor(key.provider), apiKey: key.apiKey } : null;
   }
 
-  /** The provider voice jobs and samples should use right now, or null when none is active. */
-  async getActiveTextToSpeech(): Promise<ActiveVoiceProvider | null> {
-    const key = await this.activeKey(ProviderCapability.text_to_speech);
-    return key ? { adapter: this.registry.textToSpeechFor(key.provider), apiKey: key.apiKey } : null;
-  }
-
   /**
    * A text-to-speech provider's adapter and key, or null with no key saved —
    * and, when [activeOnly], while it is switched off. Samples and Sync take a

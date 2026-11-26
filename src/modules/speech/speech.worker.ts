@@ -8,7 +8,7 @@ import { Job, UnrecoverableError } from 'bullmq';
 import { speechConfig, type SpeechConfig } from '../../config';
 import { ErrorCode } from '../../core/errors/error-codes';
 import { probeAudio } from '../../core/storage/audio-probe';
-import type { ProviderKind } from '../../generated/prisma/enums';
+import { ProviderKind } from '../../generated/prisma/enums';
 import { FeatureRefunds } from '../credits/feature-refunds';
 import { ProviderCredentialsService } from '../providers/provider-credentials.service';
 import { ProviderError, scrub } from '../providers/provider-error';
@@ -49,13 +49,15 @@ export class SpeechWorker extends WorkerHost implements OnApplicationBootstrap {
     let apiKey = '';
 
     try {
-      // Resolved per job, not per request: a provider switched or turned off
-      // while the job waited applies to it.
-      const active = await this.credentials.getActiveTextToSpeech();
+      // The voice's own provider, resolved per job, not per request: a provider
+      // switched off while the job waited applies to it. A job queued before
+      // providers were recorded is xAI's.
+      const provider = job.data.provider ?? ProviderKind.xai;
+      const active = await this.credentials.textToSpeech(provider, { activeOnly: true });
       apiKey = active?.apiKey ?? '';
       if (!active) {
         failedForGood = true;
-        throw new UnrecoverableError(encodeFailure(ErrorCode.TTS_UNAVAILABLE, 'No voice provider is active.'));
+        throw new UnrecoverableError(encodeFailure(ErrorCode.TTS_UNAVAILABLE, "This voice's provider is switched off."));
       }
 
       await mkdir(dir, { recursive: true, mode: 0o700 });

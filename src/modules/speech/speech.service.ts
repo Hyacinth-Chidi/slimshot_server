@@ -13,7 +13,6 @@ import { FeatureRefunds } from '../credits/feature-refunds';
 import { LedgerService } from '../credits/ledger.service';
 import { countCharacters } from '../credits/pricing';
 import { PricingService } from '../credits/pricing.service';
-import { ProviderCredentialsService } from '../providers/provider-credentials.service';
 import { VoicesService } from '../voices/voices.service';
 import {
   decodeFailure,
@@ -42,7 +41,6 @@ type SpeechJob = Job<SpeechJobData, SpeechJobResult>;
 export class SpeechService {
   constructor(
     @InjectQueue(QUEUE_SPEECH) private readonly queue: Queue<SpeechJobData, SpeechJobResult>,
-    private readonly providers: ProviderCredentialsService,
     private readonly voices: VoicesService,
     private readonly pricing: PricingService,
     private readonly ledger: LedgerService,
@@ -66,16 +64,12 @@ export class SpeechService {
       throw keyReused();
     }
 
+    // Only a voice switched on whose provider is on: a voice of a provider
+    // switched off since the app listed it is not available, like any voice
+    // switched off.
     const voice = await this.voices.voiceForJob(request.voiceId);
     if (!voice) {
       throw appError(HttpStatus.NOT_FOUND, ErrorCode.VOICE_NOT_FOUND, 'This voice is not available. Choose another.');
-    }
-    if (!(await this.providers.getActiveTextToSpeech())) {
-      throw appError(
-        HttpStatus.SERVICE_UNAVAILABLE,
-        ErrorCode.TTS_UNAVAILABLE,
-        'Text to speech is not available right now. Try again later.',
-      );
     }
 
     const { credits, rule } = await this.pricing.price(CreditFeature.text_to_speech, characters);
@@ -108,7 +102,14 @@ export class SpeechService {
     try {
       await this.queue.add(
         'synthesize',
-        { userId: user.id, voiceId: voice.id, providerVoiceId: voice.providerVoiceId, items, credits },
+        {
+          userId: user.id,
+          voiceId: voice.id,
+          provider: voice.provider,
+          providerVoiceId: voice.providerVoiceId,
+          items,
+          credits,
+        },
         {
           jobId,
           // The retry is for outages only; the worker makes refusals unrecoverable.

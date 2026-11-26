@@ -210,11 +210,11 @@ curl -s -o text_1.mp3 http://localhost:2700/api/app/v1/speech/$JOB_ID/items/text
 | 404 | `VOICE_NOT_FOUND` | the voice is unknown or was switched off | load the voices again and ask the user to pick one |
 | 413 | `TEXT_TOO_LONG` | a text over 2 000 characters (`details.itemId`, `details.characters`, `details.maxCharacters`), or the request over 20 000 (`details.characters`, `details.maxCharacters`); nothing charged | ask the user to shorten that text, or send the texts in two requests |
 | 409 | `IDEMPOTENCY_KEY_REUSED` | this key's job is gone (finished over 60 minutes ago, or refused before); nothing charged | send the request again with a new key |
-| 503 | `TTS_UNAVAILABLE` | text to speech is switched off (no provider or no price) | show "Voices are unavailable right now" |
+| 503 | `TTS_UNAVAILABLE` | text to speech is switched off (no price set; a voice whose provider is off is `VOICE_NOT_FOUND`) | show "Voices are unavailable right now" |
 | 404 | `NOT_FOUND` | unknown, someone else's or expired job; a voice not in the job or already deleted | make the voice again |
 | 429 | `RATE_LIMITED` | too many voice-list requests; `details.retryAfterSeconds` | wait, then retry |
 | 422 | `VALIDATION_FAILED` | a malformed request: no texts, more than 100, an empty text, a bad or repeated id, a missing or bad `Idempotency-Key`; `details` lists the problems | fix the request |
 
 Inside a `failed` job (never as an HTTP status): `PROVIDER_FAILED` — the provider refused the
-text or could not be reached; `TTS_UNAVAILABLE` — text to speech was switched off while the job
-waited. Both are refunded.
+text or could not be reached; `TTS_UNAVAILABLE` — the voice's provider was switched off while the
+job waited. Both are refunded.
