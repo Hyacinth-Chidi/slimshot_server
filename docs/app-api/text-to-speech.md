@@ -48,10 +48,13 @@ Public: no sign-in, like the catalogue. The voices the owner offers, in the owne
 - `sampleUrl` is a short MP3 of the voice saying "Hi! This is how I sound in your video." Play
   it straight from the URL: **samples are free** and need no sign-in. Never store a `sampleUrl`:
   it may stop working, like a font's download address. Fetch the list when the picker opens.
-- Only voices that are switched on and have a sample are listed. An **empty list** means text to
-  speech is not offered right now: don't offer the tool.
-- Ask again whenever the voice picker opens; the owner can switch a voice off at any time. A
-  voice switched off after the app listed it is refused when used (`404 VOICE_NOT_FOUND`).
+- The voices may come from more than one provider (xAI and ElevenLabs, 2026-11-26), mixed in
+  the owner's order; the app never needs to know which. Each speaks through its own provider.
+- Only voices that are switched on, have a sample and whose provider is on are listed. An
+  **empty list** means text to speech is not offered right now: don't offer the tool.
+- Ask again whenever the voice picker opens; the owner can switch a voice — or its provider —
+  off at any time. A voice switched off after the app listed it is refused when used
+  (`404 VOICE_NOT_FOUND`).
 - Limited per IP at the catalogue's rate: `429 RATE_LIMITED` with `details.retryAfterSeconds`.
 
 ## 2. Price — `POST /credits/quote`

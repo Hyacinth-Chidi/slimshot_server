@@ -4,9 +4,10 @@ import { CurrentUser } from '../../core/auth/current-user.decorator';
 import { JwtAuthGuard } from '../../core/auth/jwt-auth.guard';
 import { PermissionsGuard } from '../../core/auth/permissions.guard';
 import { RequirePermission } from '../../core/auth/permissions';
+import { ProviderKind } from '../../generated/prisma/enums';
 import { AccessTokenClaims } from '../auth/token.service';
 import { VoicesService } from '../voices/voices.service';
-import { ReorderVoicesDto, UpdateVoiceDto } from './dto/voice-admin.dto';
+import { ReorderVoicesDto, SyncVoicesDto, UpdateVoiceDto } from './dto/voice-admin.dto';
 
 /**
  * The voices the app offers for text to speech. Under `providers.manage`:
@@ -27,8 +28,8 @@ export class AdminVoicesController {
   @Post('sync')
   @HttpCode(200)
   @RequirePermission('providers.manage')
-  async sync(@CurrentUser() user: AccessTokenClaims) {
-    return { success: true as const, data: await this.voices.sync(user.sub) };
+  async sync(@Body() dto: SyncVoicesDto, @CurrentUser() user: AccessTokenClaims) {
+    return { success: true as const, data: await this.voices.sync(dto.provider ?? ProviderKind.xai, user.sub) };
   }
 
   @Put('order')

@@ -64,7 +64,20 @@ describe('admin voices API over HTTP', () => {
   it('syncs from the provider', async () => {
     const res = await send('POST', '/voices/sync');
     expect(res.status).toBe(200);
-    expect(voices.sync).toHaveBeenCalledWith('admin-1');
+    expect(voices.sync).toHaveBeenCalledWith('xai', 'admin-1');
+  });
+
+  it('sync takes the provider', async () => {
+    const res = await send('POST', '/voices/sync', { provider: 'elevenlabs' });
+    expect(res.status).toBe(200);
+    expect(voices.sync).toHaveBeenLastCalledWith('elevenlabs', 'admin-1');
+  });
+
+  it('sync refuses a provider that cannot speak', async () => {
+    voices.sync.mockClear();
+    expect((await send('POST', '/voices/sync', { provider: 'deepgram' })).status).toBe(422);
+    expect((await send('POST', '/voices/sync', { provider: 'nope' })).status).toBe(422);
+    expect(voices.sync).not.toHaveBeenCalled();
   });
 
   it('renames and switches a voice', async () => {

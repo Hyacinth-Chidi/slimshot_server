@@ -7,9 +7,11 @@ import { appError } from '../../core/errors/app-error';
 import { ErrorCode } from '../../core/errors/error-codes';
 import { StorageRegistry } from '../../core/storage/storage.registry';
 import type { Voice } from '../../generated/prisma/client';
+import type { ProviderKind } from '../../generated/prisma/enums';
 import { PrismaService } from '../../prisma/prisma.service';
 import { type ActiveVoiceProvider, ProviderCredentialsService } from '../providers/provider-credentials.service';
 import { ProviderError } from '../providers/provider-error';
+import { PROVIDER_NAMES } from '../providers/speech-to-text.provider';
 
 /** What every voice's sample says. One sentence, so samples compare like for like. */
 export const SAMPLE_TEXT = 'Hi! This is how I sound in your video.';
@@ -27,11 +29,12 @@ export interface AppVoice {
 const ORDER = [{ sortOrder: 'asc' as const }, { label: 'asc' as const }];
 
 /**
- * The voices the owner offers. Synced from the provider switched off; the
- * owner names them, orders them, makes each one's sample and switches it on —
- * never without a sample, so the app never lists a voice it cannot preview.
- * A voice the provider stops listing is kept: a project mid-edit never loses
- * the voice it chose.
+ * The voices the owner offers, from every text-to-speech provider. Synced from
+ * a provider switched off; the owner names them, orders them, makes each one's
+ * sample and switches it on — never without a sample, so the app never lists a
+ * voice it cannot preview. A voice speaks through its own provider, and the
+ * app is offered it only while that provider is on. A voice the provider stops
+ * listing is kept: a project mid-edit never loses the voice it chose.
  */
 @Injectable()
 export class VoicesService {
@@ -45,8 +48,10 @@ export class VoicesService {
   ) {}
 
   async listForApp(): Promise<AppVoice[]> {
+    const providers = await this.credentials.activeTextToSpeechProviders();
+    if (providers.length === 0) return [];
     const rows = await this.prisma.voice.findMany({
-      where: { enabled: true, sampleUrl: { not: null } },
+      where: { enabled: true, sampleUrl: { not: null }, provider: { in: providers } },
       orderBy: ORDER,
       select: { id: true, label: true, sampleUrl: true },
     });
@@ -57,9 +62,12 @@ export class VoicesService {
     return this.prisma.voice.findMany({ orderBy: ORDER });
   }
 
-  /** Adds the provider's voices not yet known, switched off, after the last one. */
-  async sync(adminId: string): Promise<Voice[]> {
-    const active = await this.activeProvider();
+  /**
+   * Adds [provider]'s voices not yet known, switched off, after the last one.
+   * Needs its key, not its being on, so its voices can be prepared before it goes on.
+   */
+  async sync(provider: ProviderKind, adminId: string): Promise<Voice[]> {
+    const active = await this.providerWithKey(provider);
     let listed: Awaited<ReturnType<ActiveVoiceProvider['adapter']['listVoices']>>;
     try {
       listed = await active.adapter.listVoices(active.apiKey);
@@ -143,7 +151,7 @@ export class VoicesService {
     const row = await this.find(id);
     // Taken before the row changes: the old file goes only once the new one is in place.
     const old = { storageId: row.sampleStorageId, key: row.sampleStorageKey };
-    const active = await this.activeProvider();
+    const active = await this.providerWithKey(row.provider);
     let audio: Buffer;
     try {
       audio = await active.adapter.synthesize({ text: SAMPLE_TEXT, voiceId: row.providerVoiceId }, active.apiKey);
@@ -179,9 +187,11 @@ export class VoicesService {
     return updated;
   }
 
-  /** The voice a job may speak in: switched on, or null. */
-  voiceForJob(id: string): Promise<Voice | null> {
-    return this.prisma.voice.findFirst({ where: { id, enabled: true } });
+  /** The voice a job may speak in: switched on, its provider on too — or null. */
+  async voiceForJob(id: string): Promise<Voice | null> {
+    const providers = await this.credentials.activeTextToSpeechProviders();
+    if (providers.length === 0) return null;
+    return this.prisma.voice.findFirst({ where: { id, enabled: true, provider: { in: providers } } });
   }
 
   private async find(id: string): Promise<Voice> {
@@ -190,16 +200,18 @@ export class VoicesService {
     return row;
   }
 
-  private async activeProvider(): Promise<ActiveVoiceProvider> {
-    const active = await this.credentials.getActiveTextToSpeech();
-    if (!active) {
+  /** [provider]'s voice adapter and key, on or off; refused, naming the key to add, when none is saved. */
+  private async providerWithKey(provider: ProviderKind): Promise<ActiveVoiceProvider> {
+    const found = await this.credentials.textToSpeech(provider, { activeOnly: false });
+    if (!found) {
+      // "an": both providers that can speak, xAI and ElevenLabs, start with a vowel sound.
       throw appError(
         HttpStatus.SERVICE_UNAVAILABLE,
         ErrorCode.TTS_UNAVAILABLE,
-        'Add an xAI key under Text to speech on the Providers page, and switch it on.',
+        `Add an ${PROVIDER_NAMES[provider]} key under Text to speech on the AI providers page.`,
       );
     }
-    return active;
+    return found;
   }
 }
 

@@ -31,14 +31,15 @@ The app's side is [`app-api/text-to-speech.md`](app-api/text-to-speech.md).
 Every provider route takes a **capability**: `speech_to_text` (Auto captions) or
 `text_to_speech` (voices). A key is kept per provider *and* capability, so the xAI key for
 captions and the one for voices are saved separately — paste the same key twice to use one for
-both. One provider is active per capability.
+both. Speech to text has one active provider; **text to speech may have several**, since each
+voice speaks through its own provider (2026-11-26).
 
 Which providers can do what:
 
 | Capability | Providers |
 |---|---|
 | `speech_to_text` | `deepgram`, `elevenlabs`, `xai` |
-| `text_to_speech` | `xai` |
+| `text_to_speech` | `xai`, `elevenlabs` |
 
 A provider asked for a capability it cannot do is refused: `422 VALIDATION_FAILED`, e.g.
 "Deepgram cannot do text to speech."
@@ -48,7 +49,10 @@ A provider asked for a capability it cannot do is refused: `422 VALIDATION_FAILE
 The providers that can do the capability, each with its state:
 
 ```json
-[{ "provider": "xai", "capability": "text_to_speech", "configured": true, "active": true, "updatedAt": "…" }]
+[
+  { "provider": "xai", "capability": "text_to_speech", "configured": true, "active": true, "updatedAt": "…" },
+  { "provider": "elevenlabs", "capability": "text_to_speech", "configured": true, "active": false, "updatedAt": "…" }
+]
 ```
 
 A missing or unknown `capability` → 422.
@@ -68,10 +72,12 @@ stored encrypted; it is never sent back.
 
 ### `POST /providers/{provider}/activate` / `POST /providers/{provider}/deactivate`
 
-Body `{ "capability": "text_to_speech" }`. Activating switches off the capability's previous
-provider in the same step. Both answer the capability's list, as `GET /providers` does.
-With no active `text_to_speech` provider the app's voices are refused
-(`503 TTS_UNAVAILABLE`) and the voice actions below cannot run.
+Body `{ "capability": "text_to_speech" }`. For speech to text, activating switches off the
+previous provider in the same step; for text to speech it leaves the others on. Both answer the
+capability's list, as `GET /providers` does. A text-to-speech provider that is off takes its
+voices out of the app's list, and a job in one of them is refused
+(`404 VOICE_NOT_FOUND`); Sync and samples need only its key, so its voices can be prepared
+before it goes on.
 
 ### `POST /providers/{provider}/test`
 
@@ -112,14 +118,21 @@ Every voice, switched on or not, in order (`sortOrder`, then `label`).
 
 ### `POST /voices/sync` → `200`
 
-Asks the active `text_to_speech` provider for its voices and adds the ones not yet here:
-switched off, labelled with the provider's name for the voice (or its id), after the last one.
-A voice already here keeps its label, order and switch. A voice the provider no longer lists is
-**kept** — a project mid-edit never loses the voice it chose; switch it off to stop offering it.
-Answers the whole list.
+```json
+{ "provider": "elevenlabs" }
+```
 
-- `503 TTS_UNAVAILABLE`: no active text-to-speech key ("Add an xAI key under Text to speech on
-  the Providers page, and switch it on.").
+`provider` is `xai` or `elevenlabs`; left out (or no body), `xai`. Asks that provider for its
+voices — with its saved key, whether it is on or not — and adds the ones not yet here: switched
+off, labelled with the provider's name for the voice (or its id), after the last one. A voice
+already here keeps its label, order and switch. A voice the provider no longer lists is
+**kept** — a project mid-edit never loses the voice it chose; switch it off to stop offering it.
+Answers the whole list. ElevenLabs' voices are the account's own: its defaults and any added
+from its Voice Library on elevenlabs.io.
+
+- `503 TTS_UNAVAILABLE`: no text-to-speech key saved for that provider ("Add an ElevenLabs key
+  under Text to speech on the AI providers page.").
+- `422 VALIDATION_FAILED`: a `provider` that cannot speak.
 - `502 PROVIDER_FAILED`: the provider refused or could not be reached; its message says why.
 
 ### `PATCH /voices/{id}`
@@ -145,12 +158,13 @@ Anything else → `422 VALIDATION_FAILED` ("Send every voice exactly once.").
 
 ### `POST /voices/{id}/sample` → `200`
 
-Speaks **"Hi! This is how I sound in your video."** in the voice through the active provider,
+Speaks **"Hi! This is how I sound in your video."** in the voice through its own provider
+(with that provider's key, on or not),
 stores the MP3 in the default storage under a new name (`slimshot/voices/samples/<uuid>.mp3`),
 and replaces the voice's old sample, whose file is then deleted. Answers the voice with its new
 `sampleUrl`. Every voice says the same sentence, so samples compare like for like. This is the
 owner's provider spend — no user's credits.
 
-- `503 TTS_UNAVAILABLE`: no active text-to-speech key.
+- `503 TTS_UNAVAILABLE`: no text-to-speech key saved for the voice's provider.
 - `502 PROVIDER_FAILED`: the provider refused or could not be reached; the old sample stays.
 - `404 NOT_FOUND`: unknown voice.

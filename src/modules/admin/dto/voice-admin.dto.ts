@@ -1,5 +1,15 @@
 import { Transform } from 'class-transformer';
-import { ArrayNotEmpty, IsArray, IsBoolean, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
+import { ArrayNotEmpty, IsArray, IsBoolean, IsIn, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
+
+import { ProviderCapability, type ProviderKind } from '../../../generated/prisma/enums';
+import { CAPABLE_PROVIDERS } from '../../providers/text-to-speech.provider';
+
+export class SyncVoicesDto {
+  /** Whose voices to bring in: a provider that can speak. Left out, xAI's — the one there was before ElevenLabs. */
+  @IsOptional()
+  @IsIn(CAPABLE_PROVIDERS[ProviderCapability.text_to_speech])
+  provider?: ProviderKind;
+}
 
 export class UpdateVoiceDto {
   /** The name the app shows; trimmed, 1–40 characters. */
