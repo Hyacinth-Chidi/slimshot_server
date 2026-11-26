@@ -28,5 +28,5 @@ export interface TextToSpeechProvider {
 /** Which providers can do each job. A key is only taken for a provider listed here. */
 export const CAPABLE_PROVIDERS: Record<ProviderCapability, ProviderKind[]> = {
   [ProviderCapability.speech_to_text]: [ProviderKind.deepgram, ProviderKind.elevenlabs, ProviderKind.xai],
-  [ProviderCapability.text_to_speech]: [ProviderKind.xai],
+  [ProviderCapability.text_to_speech]: [ProviderKind.xai, ProviderKind.elevenlabs],
 };

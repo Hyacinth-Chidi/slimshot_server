@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 
 import { CryptoModule } from '../../core/crypto/crypto.module';
 import { DeepgramProvider } from './deepgram.provider';
+import { ElevenLabsTextToSpeechProvider } from './elevenlabs-tts.provider';
 import { ElevenLabsProvider } from './elevenlabs.provider';
 import { ProviderCredentialsService } from './provider-credentials.service';
 import { ProviderRegistry } from './provider.registry';
@@ -17,6 +18,7 @@ import { XaiProvider } from './xai.provider';
     ElevenLabsProvider,
     XaiProvider,
     XaiTextToSpeechProvider,
+    ElevenLabsTextToSpeechProvider,
     ProviderRegistry,
     ProviderCredentialsService,
   ],

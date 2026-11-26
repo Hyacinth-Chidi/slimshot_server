@@ -96,6 +96,12 @@ function build(
       synthesize: jest.fn(),
       listVoices: jest.fn(),
     },
+    [ProviderKind.elevenlabs]: {
+      kind: ProviderKind.elevenlabs,
+      testKey: jest.fn(async () => ({ ok: true, message: 'Voice key works.' })),
+      synthesize: jest.fn(),
+      listVoices: jest.fn(),
+    },
   };
   const registry = {
     speechToTextFor: jest.fn((kind: ProviderKind) => adapters[kind]),
@@ -290,10 +296,11 @@ describe('ProviderCredentialsService audit', () => {
 });
 
 describe('ProviderCredentialsService for text to speech', () => {
-  it('text to speech lists xAI only', async () => {
+  it('text to speech lists xAI and ElevenLabs', async () => {
     const { svc } = build([{ provider: ProviderKind.deepgram, key: 'dg-secret-key-1', isActive: true }]);
     await expect(svc.list(TTS)).resolves.toEqual([
       { provider: 'xai', capability: TTS, configured: false, active: false, updatedAt: null },
+      { provider: 'elevenlabs', capability: TTS, configured: false, active: false, updatedAt: null },
     ]);
   });
 
@@ -302,8 +309,8 @@ describe('ProviderCredentialsService for text to speech', () => {
     await expect(svc.setKey(ProviderKind.deepgram, TTS, 'dg-secret-key-1', 'admin-1')).rejects.toThrow(
       new UnprocessableEntityException('Deepgram cannot do text to speech.'),
     );
-    await expect(svc.activate(ProviderKind.elevenlabs, TTS, 'admin-1')).rejects.toThrow(
-      new UnprocessableEntityException('ElevenLabs cannot do text to speech.'),
+    await expect(svc.activate(ProviderKind.deepgram, TTS, 'admin-1')).rejects.toThrow(
+      new UnprocessableEntityException('Deepgram cannot do text to speech.'),
     );
     expect(rows).toHaveLength(0);
   });

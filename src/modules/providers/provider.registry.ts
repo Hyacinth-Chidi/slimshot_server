@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 
 import { ProviderKind } from '../../generated/prisma/enums';
 import { DeepgramProvider } from './deepgram.provider';
+import { ElevenLabsTextToSpeechProvider } from './elevenlabs-tts.provider';
 import { ElevenLabsProvider } from './elevenlabs.provider';
 import type { SpeechToTextProvider } from './speech-to-text.provider';
 import type { TextToSpeechProvider } from './text-to-speech.provider';
@@ -18,13 +19,17 @@ export class ProviderRegistry {
     elevenlabs: ElevenLabsProvider,
     xai: XaiProvider,
     xaiSpeech: XaiTextToSpeechProvider,
+    elevenlabsSpeech: ElevenLabsTextToSpeechProvider,
   ) {
     this.speechToText = new Map<ProviderKind, SpeechToTextProvider>([
       [deepgram.kind, deepgram],
       [elevenlabs.kind, elevenlabs],
       [xai.kind, xai],
     ]);
-    this.textToSpeech = new Map<ProviderKind, TextToSpeechProvider>([[xaiSpeech.kind, xaiSpeech]]);
+    this.textToSpeech = new Map<ProviderKind, TextToSpeechProvider>([
+      [xaiSpeech.kind, xaiSpeech],
+      [elevenlabsSpeech.kind, elevenlabsSpeech],
+    ]);
   }
 
   textToSpeechFor(kind: ProviderKind): TextToSpeechProvider {
