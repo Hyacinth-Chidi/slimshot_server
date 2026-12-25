@@ -1,5 +1,8 @@
 # Hosting the SlimShot API on the VPS
 
+> **The API now runs on Dokploy:** see [dokploy.md](dokploy.md) for deploys, settings and restores.
+> The steps below for `deploy.sh`, the webhook and editing `.env` on the server no longer apply.
+
 This guide sets up the Contabo VPS (Ubuntu 24.04, 4 vCPU, 8 GB RAM) to serve the API at
 **https://slimshot-server.techfamz.com**. You do the first setup once (about 45 minutes).
 After that, deploying new code is one command, or automatic on push (step 9).

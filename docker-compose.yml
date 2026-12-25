@@ -1,6 +1,6 @@
 # Production stack for one VPS: the API, Postgres and Redis on a private network.
-# nginx (on the VPS itself) terminates HTTPS and forwards to 127.0.0.1:2700.
-# Day to day, use deploy/scripts/deploy.sh rather than calling this directly.
+# Dokploy deploys it on every push to main and routes the domain to the API
+# (docs/deploy/dokploy.md). Settings live in Dokploy, which writes them to .env.
 #
 # Postgres and Redis publish NO ports: Docker's published ports bypass the UFW
 # firewall, so anything published here would be open to the whole internet.
@@ -69,13 +69,12 @@ services:
     logging: *logging
 
   # One-off: applies database migrations and seeds the default storage row
-  # (idempotent). deploy.sh runs it before every restart of the API.
+  # (idempotent). Every deploy runs it, and the API starts only once it succeeds.
   migrate:
-    profiles: ['tools']
     build:
       context: .
       target: build
-    image: slimshot-api-build
+    restart: 'no'
     env_file: .env
     command:
       - sh
@@ -91,12 +90,12 @@ services:
     build:
       context: .
       target: runtime
-    image: slimshot-api
     restart: unless-stopped
     env_file: .env
     environment:
       NODE_ENV: production
-    # Reachable from the VPS itself only; nginx is the public entrance.
+    # Reachable from the VPS itself only, for health checks and restore-db.sh.
+    # Visitors come in through Dokploy's Traefik.
     ports:
       - '127.0.0.1:${PORT:-2700}:${PORT:-2700}'
     depends_on:
@@ -104,13 +103,24 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     stop_grace_period: 30s
     networks: [backend]
     logging: *logging
 
+# external: Compose never creates or deletes these, so removing the app in Dokploy
+# cannot take the data with it, and a deploy stops with an error rather than starting
+# on an empty database if they are missing. On a new server, create them once:
+#   docker volume create slimshot-postgres-data
+#   docker volume create slimshot-redis-data
 volumes:
   pgdata:
+    name: slimshot-postgres-data
+    external: true
   redisdata:
+    name: slimshot-redis-data
+    external: true
 
 networks:
   backend:
