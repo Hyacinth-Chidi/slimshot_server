@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 
 import { AccountsModule } from '../accounts/accounts.module';
+import { AppUpdatesModule } from '../app-updates/app-updates.module';
 import { AssetsModule } from '../assets/assets.module';
 import { AuthModule } from '../auth/auth.module';
 import { BackupsModule } from '../backups/backups.module';
@@ -10,6 +11,7 @@ import { CreditsModule } from '../credits/credits.module';
 import { IngestModule } from '../ingest/ingest.module';
 import { ProvidersModule } from '../providers/providers.module';
 import { TaxonomyModule } from '../taxonomy/taxonomy.module';
+import { AdminAppUpdateController } from './admin-app-update.controller';
 import { AdminAssetsController } from './admin-assets.controller';
 import { AdminFontsController } from './admin-fonts.controller';
 import { FontsModule } from '../fonts/fonts.module';
@@ -46,6 +48,7 @@ import { StatsService } from './stats.service';
     BackupsModule,
     PushModule,
     VoicesModule,
+    AppUpdatesModule,
   ],
   controllers: [
     AdminAssetsController,
@@ -65,6 +68,7 @@ import { StatsService } from './stats.service';
     AdminUserStatsController,
     AdminBackupsController,
     AdminNotificationsController,
+    AdminAppUpdateController,
   ],
   providers: [StatsService, AdminUsersService],
 })

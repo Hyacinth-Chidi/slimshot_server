@@ -117,7 +117,10 @@ Both methods answer:
   "accountStatus": "active",
   "needsClaim": false,
   "signInMethods": { "google": true, "email": true },
-  "ads": { "rewardCredits": 5, "dailyCap": 10, "remainingToday": 7 }
+  "ads": { "rewardCredits": 5, "dailyCap": 10, "remainingToday": 7 },
+  "gifts": [
+    { "id": "cm…", "amount": 500, "message": "Congratulations!", "createdAt": "2026-12-29T09:00:00.000Z" }
+  ]
 }
 ```
 
@@ -125,6 +128,10 @@ Both methods answer:
   spend credits, watch rewarded ads or claim.
 - `referralCode`: the user's own code to share (not the username).
 - `ads.remainingToday` resets at 00:00 UTC.
+- `gifts`: credits an admin sent as a gift and the app has not shown yet, oldest first; they are in
+  `creditBalance` already. Show them once, then `POST /me/gifts/seen { "ids": ["cm…"] }` →
+  `{ "seen": 1 }`. Sending one twice does no harm: keep the ids until the server has them.
+  In the history a gift is an `admin_adjustment` with `"gift": true`.
 
 ## 7. Username
 

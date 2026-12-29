@@ -4,7 +4,7 @@ import { RateLimiter } from '../../core/rate-limit/rate-limiter';
 import { AccountDeletionService } from './account-deletion.service';
 import { ClaimService } from './claim.service';
 import { CurrentAppUser } from './current-app-user.decorator';
-import { ClaimDto, DeleteMeDto, UsernameDto } from './dto/me.dto';
+import { ClaimDto, DeleteMeDto, GiftsSeenDto, UsernameDto } from './dto/me.dto';
 import { MeService } from './me.service';
 import { type AuthenticatedAppUser, UserAuthGuard } from './user-auth.guard';
 import { UsernameService } from './username.service';
@@ -41,6 +41,12 @@ export class MeController {
   @HttpCode(200)
   async claim(@CurrentAppUser() user: AuthenticatedAppUser, @Body() dto: ClaimDto) {
     return { success: true as const, data: await this.claims.claim(user, dto) };
+  }
+
+  @Post('me/gifts/seen')
+  @HttpCode(200)
+  async giftsSeen(@CurrentAppUser() user: AuthenticatedAppUser, @Body() dto: GiftsSeenDto) {
+    return { success: true as const, data: await this.me.giftsSeen(user.id, dto.ids) };
   }
 
   @Delete('me')

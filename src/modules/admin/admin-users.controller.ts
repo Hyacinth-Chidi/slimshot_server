@@ -36,7 +36,7 @@ export class AdminUsersController {
   @HttpCode(200)
   @RequirePermission('users.manage')
   async adjust(@Param('id') id: string, @Body() dto: AdjustCreditsDto, @CurrentUser() user: AccessTokenClaims) {
-    return { success: true as const, data: await this.users.adjust(id, dto.amount, dto.reason, user.sub) };
+    return { success: true as const, data: await this.users.adjust(id, dto.amount, dto.reason, user.sub, dto.gift) };
   }
 
   @Post(':id/suspend')

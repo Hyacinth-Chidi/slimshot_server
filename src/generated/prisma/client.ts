@@ -130,6 +130,12 @@ export type UserRefreshToken = Prisma.UserRefreshTokenModel
  */
 export type CreditTransaction = Prisma.CreditTransactionModel
 /**
+ * Model CreditGift
+ * Credits an admin added as a gift: the app shows it once, with the message, until it is seen.
+ * Made in the same transaction as its ledger entry.
+ */
+export type CreditGift = Prisma.CreditGiftModel
+/**
  * Model BonusClaim
  * Who already received a signup bonus: HMACs only, no user link, kept after deletion.
  */
@@ -155,6 +161,12 @@ export type PricingRule = Prisma.PricingRuleModel
  * intervalDays from the admin API; the backup worker writes how the last run went.
  */
 export type BackupSettings = Prisma.BackupSettingsModel
+/**
+ * Model AppUpdate
+ * What the app's update screen says and whether it can be passed: one row per platform, the
+ * owner's to change from the dashboard. No row means nothing is shown.
+ */
+export type AppUpdate = Prisma.AppUpdateModel
 /**
  * Model PushMessage
  * A push notification the owner sent from the dashboard, and how its delivery went.

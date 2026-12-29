@@ -309,6 +309,7 @@ export type UserWhereInput = {
   sessions?: Prisma.UserSessionListRelationFilter
   devices?: Prisma.DeviceListRelationFilter
   ledger?: Prisma.CreditTransactionListRelationFilter
+  gifts?: Prisma.CreditGiftListRelationFilter
   referralsMade?: Prisma.ReferralListRelationFilter
   referralReceived?: Prisma.XOR<Prisma.ReferralNullableScalarRelationFilter, Prisma.ReferralWhereInput> | null
 }
@@ -335,6 +336,7 @@ export type UserOrderByWithRelationInput = {
   sessions?: Prisma.UserSessionOrderByRelationAggregateInput
   devices?: Prisma.DeviceOrderByRelationAggregateInput
   ledger?: Prisma.CreditTransactionOrderByRelationAggregateInput
+  gifts?: Prisma.CreditGiftOrderByRelationAggregateInput
   referralsMade?: Prisma.ReferralOrderByRelationAggregateInput
   referralReceived?: Prisma.ReferralOrderByWithRelationInput
 }
@@ -364,6 +366,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   sessions?: Prisma.UserSessionListRelationFilter
   devices?: Prisma.DeviceListRelationFilter
   ledger?: Prisma.CreditTransactionListRelationFilter
+  gifts?: Prisma.CreditGiftListRelationFilter
   referralsMade?: Prisma.ReferralListRelationFilter
   referralReceived?: Prisma.XOR<Prisma.ReferralNullableScalarRelationFilter, Prisma.ReferralWhereInput> | null
 }, "id" | "email" | "phone" | "googleSub" | "username" | "referralCode">
@@ -436,6 +439,7 @@ export type UserCreateInput = {
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   devices?: Prisma.DeviceCreateNestedManyWithoutUserInput
   ledger?: Prisma.CreditTransactionCreateNestedManyWithoutUserInput
+  gifts?: Prisma.CreditGiftCreateNestedManyWithoutUserInput
   referralsMade?: Prisma.ReferralCreateNestedManyWithoutInviterInput
   referralReceived?: Prisma.ReferralCreateNestedOneWithoutInviteeInput
 }
@@ -462,6 +466,7 @@ export type UserUncheckedCreateInput = {
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   devices?: Prisma.DeviceUncheckedCreateNestedManyWithoutUserInput
   ledger?: Prisma.CreditTransactionUncheckedCreateNestedManyWithoutUserInput
+  gifts?: Prisma.CreditGiftUncheckedCreateNestedManyWithoutUserInput
   referralsMade?: Prisma.ReferralUncheckedCreateNestedManyWithoutInviterInput
   referralReceived?: Prisma.ReferralUncheckedCreateNestedOneWithoutInviteeInput
 }
@@ -488,6 +493,7 @@ export type UserUpdateInput = {
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   devices?: Prisma.DeviceUpdateManyWithoutUserNestedInput
   ledger?: Prisma.CreditTransactionUpdateManyWithoutUserNestedInput
+  gifts?: Prisma.CreditGiftUpdateManyWithoutUserNestedInput
   referralsMade?: Prisma.ReferralUpdateManyWithoutInviterNestedInput
   referralReceived?: Prisma.ReferralUpdateOneWithoutInviteeNestedInput
 }
@@ -514,6 +520,7 @@ export type UserUncheckedUpdateInput = {
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   devices?: Prisma.DeviceUncheckedUpdateManyWithoutUserNestedInput
   ledger?: Prisma.CreditTransactionUncheckedUpdateManyWithoutUserNestedInput
+  gifts?: Prisma.CreditGiftUncheckedUpdateManyWithoutUserNestedInput
   referralsMade?: Prisma.ReferralUncheckedUpdateManyWithoutInviterNestedInput
   referralReceived?: Prisma.ReferralUncheckedUpdateOneWithoutInviteeNestedInput
 }
@@ -728,6 +735,20 @@ export type UserUpdateOneRequiredWithoutLedgerNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutLedgerInput, Prisma.UserUpdateWithoutLedgerInput>, Prisma.UserUncheckedUpdateWithoutLedgerInput>
 }
 
+export type UserCreateNestedOneWithoutGiftsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutGiftsInput, Prisma.UserUncheckedCreateWithoutGiftsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutGiftsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutGiftsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutGiftsInput, Prisma.UserUncheckedCreateWithoutGiftsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutGiftsInput
+  upsert?: Prisma.UserUpsertWithoutGiftsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutGiftsInput, Prisma.UserUpdateWithoutGiftsInput>, Prisma.UserUncheckedUpdateWithoutGiftsInput>
+}
+
 export type UserCreateNestedOneWithoutReferralsMadeInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutReferralsMadeInput, Prisma.UserUncheckedCreateWithoutReferralsMadeInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutReferralsMadeInput
@@ -777,6 +798,7 @@ export type UserCreateWithoutAssetsInput = {
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   devices?: Prisma.DeviceCreateNestedManyWithoutUserInput
   ledger?: Prisma.CreditTransactionCreateNestedManyWithoutUserInput
+  gifts?: Prisma.CreditGiftCreateNestedManyWithoutUserInput
   referralsMade?: Prisma.ReferralCreateNestedManyWithoutInviterInput
   referralReceived?: Prisma.ReferralCreateNestedOneWithoutInviteeInput
 }
@@ -802,6 +824,7 @@ export type UserUncheckedCreateWithoutAssetsInput = {
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   devices?: Prisma.DeviceUncheckedCreateNestedManyWithoutUserInput
   ledger?: Prisma.CreditTransactionUncheckedCreateNestedManyWithoutUserInput
+  gifts?: Prisma.CreditGiftUncheckedCreateNestedManyWithoutUserInput
   referralsMade?: Prisma.ReferralUncheckedCreateNestedManyWithoutInviterInput
   referralReceived?: Prisma.ReferralUncheckedCreateNestedOneWithoutInviteeInput
 }
@@ -843,6 +866,7 @@ export type UserUpdateWithoutAssetsInput = {
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   devices?: Prisma.DeviceUpdateManyWithoutUserNestedInput
   ledger?: Prisma.CreditTransactionUpdateManyWithoutUserNestedInput
+  gifts?: Prisma.CreditGiftUpdateManyWithoutUserNestedInput
   referralsMade?: Prisma.ReferralUpdateManyWithoutInviterNestedInput
   referralReceived?: Prisma.ReferralUpdateOneWithoutInviteeNestedInput
 }
@@ -868,6 +892,7 @@ export type UserUncheckedUpdateWithoutAssetsInput = {
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   devices?: Prisma.DeviceUncheckedUpdateManyWithoutUserNestedInput
   ledger?: Prisma.CreditTransactionUncheckedUpdateManyWithoutUserNestedInput
+  gifts?: Prisma.CreditGiftUncheckedUpdateManyWithoutUserNestedInput
   referralsMade?: Prisma.ReferralUncheckedUpdateManyWithoutInviterNestedInput
   referralReceived?: Prisma.ReferralUncheckedUpdateOneWithoutInviteeNestedInput
 }
@@ -893,6 +918,7 @@ export type UserCreateWithoutEntitlementsInput = {
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   devices?: Prisma.DeviceCreateNestedManyWithoutUserInput
   ledger?: Prisma.CreditTransactionCreateNestedManyWithoutUserInput
+  gifts?: Prisma.CreditGiftCreateNestedManyWithoutUserInput
   referralsMade?: Prisma.ReferralCreateNestedManyWithoutInviterInput
   referralReceived?: Prisma.ReferralCreateNestedOneWithoutInviteeInput
 }
@@ -918,6 +944,7 @@ export type UserUncheckedCreateWithoutEntitlementsInput = {
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   devices?: Prisma.DeviceUncheckedCreateNestedManyWithoutUserInput
   ledger?: Prisma.CreditTransactionUncheckedCreateNestedManyWithoutUserInput
+  gifts?: Prisma.CreditGiftUncheckedCreateNestedManyWithoutUserInput
   referralsMade?: Prisma.ReferralUncheckedCreateNestedManyWithoutInviterInput
   referralReceived?: Prisma.ReferralUncheckedCreateNestedOneWithoutInviteeInput
 }
@@ -959,6 +986,7 @@ export type UserUpdateWithoutEntitlementsInput = {
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   devices?: Prisma.DeviceUpdateManyWithoutUserNestedInput
   ledger?: Prisma.CreditTransactionUpdateManyWithoutUserNestedInput
+  gifts?: Prisma.CreditGiftUpdateManyWithoutUserNestedInput
   referralsMade?: Prisma.ReferralUpdateManyWithoutInviterNestedInput
   referralReceived?: Prisma.ReferralUpdateOneWithoutInviteeNestedInput
 }
@@ -984,6 +1012,7 @@ export type UserUncheckedUpdateWithoutEntitlementsInput = {
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   devices?: Prisma.DeviceUncheckedUpdateManyWithoutUserNestedInput
   ledger?: Prisma.CreditTransactionUncheckedUpdateManyWithoutUserNestedInput
+  gifts?: Prisma.CreditGiftUncheckedUpdateManyWithoutUserNestedInput
   referralsMade?: Prisma.ReferralUncheckedUpdateManyWithoutInviterNestedInput
   referralReceived?: Prisma.ReferralUncheckedUpdateOneWithoutInviteeNestedInput
 }
@@ -1009,6 +1038,7 @@ export type UserCreateWithoutDevicesInput = {
   assets?: Prisma.AssetCreateNestedManyWithoutOwnerInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   ledger?: Prisma.CreditTransactionCreateNestedManyWithoutUserInput
+  gifts?: Prisma.CreditGiftCreateNestedManyWithoutUserInput
   referralsMade?: Prisma.ReferralCreateNestedManyWithoutInviterInput
   referralReceived?: Prisma.ReferralCreateNestedOneWithoutInviteeInput
 }
@@ -1034,6 +1064,7 @@ export type UserUncheckedCreateWithoutDevicesInput = {
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutOwnerInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   ledger?: Prisma.CreditTransactionUncheckedCreateNestedManyWithoutUserInput
+  gifts?: Prisma.CreditGiftUncheckedCreateNestedManyWithoutUserInput
   referralsMade?: Prisma.ReferralUncheckedCreateNestedManyWithoutInviterInput
   referralReceived?: Prisma.ReferralUncheckedCreateNestedOneWithoutInviteeInput
 }
@@ -1075,6 +1106,7 @@ export type UserUpdateWithoutDevicesInput = {
   assets?: Prisma.AssetUpdateManyWithoutOwnerNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   ledger?: Prisma.CreditTransactionUpdateManyWithoutUserNestedInput
+  gifts?: Prisma.CreditGiftUpdateManyWithoutUserNestedInput
   referralsMade?: Prisma.ReferralUpdateManyWithoutInviterNestedInput
   referralReceived?: Prisma.ReferralUpdateOneWithoutInviteeNestedInput
 }
@@ -1100,6 +1132,7 @@ export type UserUncheckedUpdateWithoutDevicesInput = {
   assets?: Prisma.AssetUncheckedUpdateManyWithoutOwnerNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   ledger?: Prisma.CreditTransactionUncheckedUpdateManyWithoutUserNestedInput
+  gifts?: Prisma.CreditGiftUncheckedUpdateManyWithoutUserNestedInput
   referralsMade?: Prisma.ReferralUncheckedUpdateManyWithoutInviterNestedInput
   referralReceived?: Prisma.ReferralUncheckedUpdateOneWithoutInviteeNestedInput
 }
@@ -1125,6 +1158,7 @@ export type UserCreateWithoutSessionsInput = {
   assets?: Prisma.AssetCreateNestedManyWithoutOwnerInput
   devices?: Prisma.DeviceCreateNestedManyWithoutUserInput
   ledger?: Prisma.CreditTransactionCreateNestedManyWithoutUserInput
+  gifts?: Prisma.CreditGiftCreateNestedManyWithoutUserInput
   referralsMade?: Prisma.ReferralCreateNestedManyWithoutInviterInput
   referralReceived?: Prisma.ReferralCreateNestedOneWithoutInviteeInput
 }
@@ -1150,6 +1184,7 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutOwnerInput
   devices?: Prisma.DeviceUncheckedCreateNestedManyWithoutUserInput
   ledger?: Prisma.CreditTransactionUncheckedCreateNestedManyWithoutUserInput
+  gifts?: Prisma.CreditGiftUncheckedCreateNestedManyWithoutUserInput
   referralsMade?: Prisma.ReferralUncheckedCreateNestedManyWithoutInviterInput
   referralReceived?: Prisma.ReferralUncheckedCreateNestedOneWithoutInviteeInput
 }
@@ -1191,6 +1226,7 @@ export type UserUpdateWithoutSessionsInput = {
   assets?: Prisma.AssetUpdateManyWithoutOwnerNestedInput
   devices?: Prisma.DeviceUpdateManyWithoutUserNestedInput
   ledger?: Prisma.CreditTransactionUpdateManyWithoutUserNestedInput
+  gifts?: Prisma.CreditGiftUpdateManyWithoutUserNestedInput
   referralsMade?: Prisma.ReferralUpdateManyWithoutInviterNestedInput
   referralReceived?: Prisma.ReferralUpdateOneWithoutInviteeNestedInput
 }
@@ -1216,6 +1252,7 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   assets?: Prisma.AssetUncheckedUpdateManyWithoutOwnerNestedInput
   devices?: Prisma.DeviceUncheckedUpdateManyWithoutUserNestedInput
   ledger?: Prisma.CreditTransactionUncheckedUpdateManyWithoutUserNestedInput
+  gifts?: Prisma.CreditGiftUncheckedUpdateManyWithoutUserNestedInput
   referralsMade?: Prisma.ReferralUncheckedUpdateManyWithoutInviterNestedInput
   referralReceived?: Prisma.ReferralUncheckedUpdateOneWithoutInviteeNestedInput
 }
@@ -1241,6 +1278,7 @@ export type UserCreateWithoutLedgerInput = {
   assets?: Prisma.AssetCreateNestedManyWithoutOwnerInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   devices?: Prisma.DeviceCreateNestedManyWithoutUserInput
+  gifts?: Prisma.CreditGiftCreateNestedManyWithoutUserInput
   referralsMade?: Prisma.ReferralCreateNestedManyWithoutInviterInput
   referralReceived?: Prisma.ReferralCreateNestedOneWithoutInviteeInput
 }
@@ -1266,6 +1304,7 @@ export type UserUncheckedCreateWithoutLedgerInput = {
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutOwnerInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   devices?: Prisma.DeviceUncheckedCreateNestedManyWithoutUserInput
+  gifts?: Prisma.CreditGiftUncheckedCreateNestedManyWithoutUserInput
   referralsMade?: Prisma.ReferralUncheckedCreateNestedManyWithoutInviterInput
   referralReceived?: Prisma.ReferralUncheckedCreateNestedOneWithoutInviteeInput
 }
@@ -1307,6 +1346,7 @@ export type UserUpdateWithoutLedgerInput = {
   assets?: Prisma.AssetUpdateManyWithoutOwnerNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   devices?: Prisma.DeviceUpdateManyWithoutUserNestedInput
+  gifts?: Prisma.CreditGiftUpdateManyWithoutUserNestedInput
   referralsMade?: Prisma.ReferralUpdateManyWithoutInviterNestedInput
   referralReceived?: Prisma.ReferralUpdateOneWithoutInviteeNestedInput
 }
@@ -1332,6 +1372,127 @@ export type UserUncheckedUpdateWithoutLedgerInput = {
   assets?: Prisma.AssetUncheckedUpdateManyWithoutOwnerNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   devices?: Prisma.DeviceUncheckedUpdateManyWithoutUserNestedInput
+  gifts?: Prisma.CreditGiftUncheckedUpdateManyWithoutUserNestedInput
+  referralsMade?: Prisma.ReferralUncheckedUpdateManyWithoutInviterNestedInput
+  referralReceived?: Prisma.ReferralUncheckedUpdateOneWithoutInviteeNestedInput
+}
+
+export type UserCreateWithoutGiftsInput = {
+  id?: string
+  email?: string | null
+  phone?: string | null
+  displayName?: string | null
+  avatarUrl?: string | null
+  accountStatus?: $Enums.AccountStatus
+  tier?: string
+  googleSub?: string | null
+  username?: string | null
+  referralCode?: string | null
+  creditBalance?: number
+  claimedAt?: Date | string | null
+  signupIpLimited?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  entitlements?: Prisma.UserEntitlementCreateNestedManyWithoutUserInput
+  assets?: Prisma.AssetCreateNestedManyWithoutOwnerInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  devices?: Prisma.DeviceCreateNestedManyWithoutUserInput
+  ledger?: Prisma.CreditTransactionCreateNestedManyWithoutUserInput
+  referralsMade?: Prisma.ReferralCreateNestedManyWithoutInviterInput
+  referralReceived?: Prisma.ReferralCreateNestedOneWithoutInviteeInput
+}
+
+export type UserUncheckedCreateWithoutGiftsInput = {
+  id?: string
+  email?: string | null
+  phone?: string | null
+  displayName?: string | null
+  avatarUrl?: string | null
+  accountStatus?: $Enums.AccountStatus
+  tier?: string
+  googleSub?: string | null
+  username?: string | null
+  referralCode?: string | null
+  creditBalance?: number
+  claimedAt?: Date | string | null
+  signupIpLimited?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  entitlements?: Prisma.UserEntitlementUncheckedCreateNestedManyWithoutUserInput
+  assets?: Prisma.AssetUncheckedCreateNestedManyWithoutOwnerInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  devices?: Prisma.DeviceUncheckedCreateNestedManyWithoutUserInput
+  ledger?: Prisma.CreditTransactionUncheckedCreateNestedManyWithoutUserInput
+  referralsMade?: Prisma.ReferralUncheckedCreateNestedManyWithoutInviterInput
+  referralReceived?: Prisma.ReferralUncheckedCreateNestedOneWithoutInviteeInput
+}
+
+export type UserCreateOrConnectWithoutGiftsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutGiftsInput, Prisma.UserUncheckedCreateWithoutGiftsInput>
+}
+
+export type UserUpsertWithoutGiftsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutGiftsInput, Prisma.UserUncheckedUpdateWithoutGiftsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutGiftsInput, Prisma.UserUncheckedCreateWithoutGiftsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutGiftsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutGiftsInput, Prisma.UserUncheckedUpdateWithoutGiftsInput>
+}
+
+export type UserUpdateWithoutGiftsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accountStatus?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  tier?: Prisma.StringFieldUpdateOperationsInput | string
+  googleSub?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  creditBalance?: Prisma.IntFieldUpdateOperationsInput | number
+  claimedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  signupIpLimited?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  entitlements?: Prisma.UserEntitlementUpdateManyWithoutUserNestedInput
+  assets?: Prisma.AssetUpdateManyWithoutOwnerNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  devices?: Prisma.DeviceUpdateManyWithoutUserNestedInput
+  ledger?: Prisma.CreditTransactionUpdateManyWithoutUserNestedInput
+  referralsMade?: Prisma.ReferralUpdateManyWithoutInviterNestedInput
+  referralReceived?: Prisma.ReferralUpdateOneWithoutInviteeNestedInput
+}
+
+export type UserUncheckedUpdateWithoutGiftsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accountStatus?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  tier?: Prisma.StringFieldUpdateOperationsInput | string
+  googleSub?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  creditBalance?: Prisma.IntFieldUpdateOperationsInput | number
+  claimedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  signupIpLimited?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  entitlements?: Prisma.UserEntitlementUncheckedUpdateManyWithoutUserNestedInput
+  assets?: Prisma.AssetUncheckedUpdateManyWithoutOwnerNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  devices?: Prisma.DeviceUncheckedUpdateManyWithoutUserNestedInput
+  ledger?: Prisma.CreditTransactionUncheckedUpdateManyWithoutUserNestedInput
   referralsMade?: Prisma.ReferralUncheckedUpdateManyWithoutInviterNestedInput
   referralReceived?: Prisma.ReferralUncheckedUpdateOneWithoutInviteeNestedInput
 }
@@ -1358,6 +1519,7 @@ export type UserCreateWithoutReferralsMadeInput = {
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   devices?: Prisma.DeviceCreateNestedManyWithoutUserInput
   ledger?: Prisma.CreditTransactionCreateNestedManyWithoutUserInput
+  gifts?: Prisma.CreditGiftCreateNestedManyWithoutUserInput
   referralReceived?: Prisma.ReferralCreateNestedOneWithoutInviteeInput
 }
 
@@ -1383,6 +1545,7 @@ export type UserUncheckedCreateWithoutReferralsMadeInput = {
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   devices?: Prisma.DeviceUncheckedCreateNestedManyWithoutUserInput
   ledger?: Prisma.CreditTransactionUncheckedCreateNestedManyWithoutUserInput
+  gifts?: Prisma.CreditGiftUncheckedCreateNestedManyWithoutUserInput
   referralReceived?: Prisma.ReferralUncheckedCreateNestedOneWithoutInviteeInput
 }
 
@@ -1413,6 +1576,7 @@ export type UserCreateWithoutReferralReceivedInput = {
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   devices?: Prisma.DeviceCreateNestedManyWithoutUserInput
   ledger?: Prisma.CreditTransactionCreateNestedManyWithoutUserInput
+  gifts?: Prisma.CreditGiftCreateNestedManyWithoutUserInput
   referralsMade?: Prisma.ReferralCreateNestedManyWithoutInviterInput
 }
 
@@ -1438,6 +1602,7 @@ export type UserUncheckedCreateWithoutReferralReceivedInput = {
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   devices?: Prisma.DeviceUncheckedCreateNestedManyWithoutUserInput
   ledger?: Prisma.CreditTransactionUncheckedCreateNestedManyWithoutUserInput
+  gifts?: Prisma.CreditGiftUncheckedCreateNestedManyWithoutUserInput
   referralsMade?: Prisma.ReferralUncheckedCreateNestedManyWithoutInviterInput
 }
 
@@ -1479,6 +1644,7 @@ export type UserUpdateWithoutReferralsMadeInput = {
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   devices?: Prisma.DeviceUpdateManyWithoutUserNestedInput
   ledger?: Prisma.CreditTransactionUpdateManyWithoutUserNestedInput
+  gifts?: Prisma.CreditGiftUpdateManyWithoutUserNestedInput
   referralReceived?: Prisma.ReferralUpdateOneWithoutInviteeNestedInput
 }
 
@@ -1504,6 +1670,7 @@ export type UserUncheckedUpdateWithoutReferralsMadeInput = {
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   devices?: Prisma.DeviceUncheckedUpdateManyWithoutUserNestedInput
   ledger?: Prisma.CreditTransactionUncheckedUpdateManyWithoutUserNestedInput
+  gifts?: Prisma.CreditGiftUncheckedUpdateManyWithoutUserNestedInput
   referralReceived?: Prisma.ReferralUncheckedUpdateOneWithoutInviteeNestedInput
 }
 
@@ -1540,6 +1707,7 @@ export type UserUpdateWithoutReferralReceivedInput = {
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   devices?: Prisma.DeviceUpdateManyWithoutUserNestedInput
   ledger?: Prisma.CreditTransactionUpdateManyWithoutUserNestedInput
+  gifts?: Prisma.CreditGiftUpdateManyWithoutUserNestedInput
   referralsMade?: Prisma.ReferralUpdateManyWithoutInviterNestedInput
 }
 
@@ -1565,6 +1733,7 @@ export type UserUncheckedUpdateWithoutReferralReceivedInput = {
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   devices?: Prisma.DeviceUncheckedUpdateManyWithoutUserNestedInput
   ledger?: Prisma.CreditTransactionUncheckedUpdateManyWithoutUserNestedInput
+  gifts?: Prisma.CreditGiftUncheckedUpdateManyWithoutUserNestedInput
   referralsMade?: Prisma.ReferralUncheckedUpdateManyWithoutInviterNestedInput
 }
 
@@ -1579,6 +1748,7 @@ export type UserCountOutputType = {
   sessions: number
   devices: number
   ledger: number
+  gifts: number
   referralsMade: number
 }
 
@@ -1588,6 +1758,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   sessions?: boolean | UserCountOutputTypeCountSessionsArgs
   devices?: boolean | UserCountOutputTypeCountDevicesArgs
   ledger?: boolean | UserCountOutputTypeCountLedgerArgs
+  gifts?: boolean | UserCountOutputTypeCountGiftsArgs
   referralsMade?: boolean | UserCountOutputTypeCountReferralsMadeArgs
 }
 
@@ -1639,6 +1810,13 @@ export type UserCountOutputTypeCountLedgerArgs<ExtArgs extends runtime.Types.Ext
 /**
  * UserCountOutputType without action
  */
+export type UserCountOutputTypeCountGiftsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CreditGiftWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
 export type UserCountOutputTypeCountReferralsMadeArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.ReferralWhereInput
 }
@@ -1666,6 +1844,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   sessions?: boolean | Prisma.User$sessionsArgs<ExtArgs>
   devices?: boolean | Prisma.User$devicesArgs<ExtArgs>
   ledger?: boolean | Prisma.User$ledgerArgs<ExtArgs>
+  gifts?: boolean | Prisma.User$giftsArgs<ExtArgs>
   referralsMade?: boolean | Prisma.User$referralsMadeArgs<ExtArgs>
   referralReceived?: boolean | Prisma.User$referralReceivedArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
@@ -1735,6 +1914,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   sessions?: boolean | Prisma.User$sessionsArgs<ExtArgs>
   devices?: boolean | Prisma.User$devicesArgs<ExtArgs>
   ledger?: boolean | Prisma.User$ledgerArgs<ExtArgs>
+  gifts?: boolean | Prisma.User$giftsArgs<ExtArgs>
   referralsMade?: boolean | Prisma.User$referralsMadeArgs<ExtArgs>
   referralReceived?: boolean | Prisma.User$referralReceivedArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
@@ -1750,6 +1930,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     sessions: Prisma.$UserSessionPayload<ExtArgs>[]
     devices: Prisma.$DevicePayload<ExtArgs>[]
     ledger: Prisma.$CreditTransactionPayload<ExtArgs>[]
+    gifts: Prisma.$CreditGiftPayload<ExtArgs>[]
     referralsMade: Prisma.$ReferralPayload<ExtArgs>[]
     referralReceived: Prisma.$ReferralPayload<ExtArgs> | null
   }
@@ -2169,6 +2350,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   sessions<T extends Prisma.User$sessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$sessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   devices<T extends Prisma.User$devicesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$devicesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DevicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   ledger<T extends Prisma.User$ledgerArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$ledgerArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CreditTransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  gifts<T extends Prisma.User$giftsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$giftsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CreditGiftPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   referralsMade<T extends Prisma.User$referralsMadeArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$referralsMadeArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReferralPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   referralReceived<T extends Prisma.User$referralReceivedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$referralReceivedArgs<ExtArgs>>): Prisma.Prisma__ReferralClient<runtime.Types.Result.GetResult<Prisma.$ReferralPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
@@ -2726,6 +2908,30 @@ export type User$ledgerArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
   take?: number
   skip?: number
   distinct?: Prisma.CreditTransactionScalarFieldEnum | Prisma.CreditTransactionScalarFieldEnum[]
+}
+
+/**
+ * User.gifts
+ */
+export type User$giftsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CreditGift
+   */
+  select?: Prisma.CreditGiftSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CreditGift
+   */
+  omit?: Prisma.CreditGiftOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CreditGiftInclude<ExtArgs> | null
+  where?: Prisma.CreditGiftWhereInput
+  orderBy?: Prisma.CreditGiftOrderByWithRelationInput | Prisma.CreditGiftOrderByWithRelationInput[]
+  cursor?: Prisma.CreditGiftWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CreditGiftScalarFieldEnum | Prisma.CreditGiftScalarFieldEnum[]
 }
 
 /**

@@ -263,6 +263,8 @@ The user's credit history, newest first, same paging as the list:
 refund the ledger cannot place (a server older than this field sends none at all). A refund's
 feature is its charge's: the two share the job id as their reference.
 
+`gift` is `true` on credits sent as a gift, `false` on every other entry.
+
 ### `POST /users/{id}/adjustments` (`users.manage`) → `200`
 
 ```json
@@ -271,6 +273,11 @@ feature is its charge's: the two share the job id as their reference.
 
 `amount` is a whole number, not 0, from −1000000 to 1000000; positive adds credits. `reason` is
 3–500 characters and goes into the audit entry. → `{ "balance": 100 }`, the new balance.
+
+**As a gift:** add `"gift": { "message": "Congratulations!" }` (only with a positive `amount`, else `422`).
+The app shows it once, the next time they open it, with the message (at most 120 characters; left out,
+"Thank you for creating with us."). They never see the `reason`. The entry's `gift` is then `true` in the
+history, and it is audited as `credits.gifted`.
 
 - Would take the balance below zero → `422 VALIDATION_FAILED`, message "This would take the
   balance below zero.", `details: { "balance": 12 }`.

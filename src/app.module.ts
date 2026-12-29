@@ -26,6 +26,7 @@ import { QueueModule } from './core/queue/queue.module';
 import { StorageModule } from './core/storage/storage.module';
 import { AccountsModule } from './modules/accounts/accounts.module';
 import { AdminModule } from './modules/admin/admin.module';
+import { AppUpdatesModule } from './modules/app-updates/app-updates.module';
 import { AssetsModule } from './modules/assets/assets.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { BackupsModule } from './modules/backups/backups.module';
@@ -86,6 +87,7 @@ import { PrismaModule } from './prisma/prisma.module';
     PushModule,
     VoicesModule,
     SpeechModule,
+    AppUpdatesModule,
   ],
 })
 export class AppModule {}

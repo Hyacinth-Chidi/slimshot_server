@@ -20,6 +20,7 @@ export const PERMISSIONS = [
   'credits.manage',
   'backups.manage',
   'notifications.send',
+  'updates.manage',
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];
@@ -50,6 +51,7 @@ const OWNER: readonly Permission[] = [
   'credits.manage',
   'backups.manage',
   'notifications.send',
+  'updates.manage',
 ];
 
 export const ROLE_PERMISSIONS: Record<AdminRole, readonly Permission[]> = {

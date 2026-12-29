@@ -68,11 +68,13 @@ export const ModelName = {
   UserSession: 'UserSession',
   UserRefreshToken: 'UserRefreshToken',
   CreditTransaction: 'CreditTransaction',
+  CreditGift: 'CreditGift',
   BonusClaim: 'BonusClaim',
   Referral: 'Referral',
   CreditSettings: 'CreditSettings',
   PricingRule: 'PricingRule',
   BackupSettings: 'BackupSettings',
+  AppUpdate: 'AppUpdate',
   PushMessage: 'PushMessage',
   Voice: 'Voice'
 } as const
@@ -325,6 +327,7 @@ export const DeviceScalarFieldEnum = {
   tokenHash: 'tokenHash',
   platform: 'platform',
   appVersion: 'appVersion',
+  appBuild: 'appBuild',
   userId: 'userId',
   createdAt: 'createdAt',
   lastSeenAt: 'lastSeenAt',
@@ -372,6 +375,19 @@ export const CreditTransactionScalarFieldEnum = {
 } as const
 
 export type CreditTransactionScalarFieldEnum = (typeof CreditTransactionScalarFieldEnum)[keyof typeof CreditTransactionScalarFieldEnum]
+
+
+export const CreditGiftScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  transactionId: 'transactionId',
+  amount: 'amount',
+  message: 'message',
+  createdAt: 'createdAt',
+  seenAt: 'seenAt'
+} as const
+
+export type CreditGiftScalarFieldEnum = (typeof CreditGiftScalarFieldEnum)[keyof typeof CreditGiftScalarFieldEnum]
 
 
 export const BonusClaimScalarFieldEnum = {
@@ -455,6 +471,19 @@ export const BackupSettingsScalarFieldEnum = {
 } as const
 
 export type BackupSettingsScalarFieldEnum = (typeof BackupSettingsScalarFieldEnum)[keyof typeof BackupSettingsScalarFieldEnum]
+
+
+export const AppUpdateScalarFieldEnum = {
+  id: 'id',
+  mode: 'mode',
+  version: 'version',
+  build: 'build',
+  notes: 'notes',
+  updatedById: 'updatedById',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AppUpdateScalarFieldEnum = (typeof AppUpdateScalarFieldEnum)[keyof typeof AppUpdateScalarFieldEnum]
 
 
 export const PushMessageScalarFieldEnum = {

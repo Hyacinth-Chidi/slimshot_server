@@ -50,6 +50,8 @@ export class AccountDeletionService {
       await tx.userRefreshToken.updateMany({ where: { session: { userId }, revokedAt: null }, data: { revokedAt: now } });
       await tx.userSession.updateMany({ where: { userId, revokedAt: null }, data: { revokedAt: now } });
       await tx.device.updateMany({ where: { userId }, data: { userId: null } });
+      // The message was written to them.
+      await tx.creditGift.deleteMany({ where: { userId } });
       await tx.user.update({
         where: { id: userId },
         data: {

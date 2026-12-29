@@ -401,11 +401,13 @@ export const ModelName = {
   UserSession: 'UserSession',
   UserRefreshToken: 'UserRefreshToken',
   CreditTransaction: 'CreditTransaction',
+  CreditGift: 'CreditGift',
   BonusClaim: 'BonusClaim',
   Referral: 'Referral',
   CreditSettings: 'CreditSettings',
   PricingRule: 'PricingRule',
   BackupSettings: 'BackupSettings',
+  AppUpdate: 'AppUpdate',
   PushMessage: 'PushMessage',
   Voice: 'Voice'
 } as const
@@ -423,7 +425,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "asset" | "category" | "assetFile" | "audioAsset" | "fontAsset" | "uploadSession" | "user" | "userEntitlement" | "storageProvider" | "auditLog" | "adminUser" | "refreshToken" | "providerCredential" | "device" | "userSession" | "userRefreshToken" | "creditTransaction" | "bonusClaim" | "referral" | "creditSettings" | "pricingRule" | "backupSettings" | "pushMessage" | "voice"
+    modelProps: "asset" | "category" | "assetFile" | "audioAsset" | "fontAsset" | "uploadSession" | "user" | "userEntitlement" | "storageProvider" | "auditLog" | "adminUser" | "refreshToken" | "providerCredential" | "device" | "userSession" | "userRefreshToken" | "creditTransaction" | "creditGift" | "bonusClaim" | "referral" | "creditSettings" | "pricingRule" | "backupSettings" | "appUpdate" | "pushMessage" | "voice"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1685,6 +1687,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    CreditGift: {
+      payload: Prisma.$CreditGiftPayload<ExtArgs>
+      fields: Prisma.CreditGiftFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CreditGiftFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditGiftPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CreditGiftFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditGiftPayload>
+        }
+        findFirst: {
+          args: Prisma.CreditGiftFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditGiftPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CreditGiftFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditGiftPayload>
+        }
+        findMany: {
+          args: Prisma.CreditGiftFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditGiftPayload>[]
+        }
+        create: {
+          args: Prisma.CreditGiftCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditGiftPayload>
+        }
+        createMany: {
+          args: Prisma.CreditGiftCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.CreditGiftCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditGiftPayload>[]
+        }
+        delete: {
+          args: Prisma.CreditGiftDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditGiftPayload>
+        }
+        update: {
+          args: Prisma.CreditGiftUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditGiftPayload>
+        }
+        deleteMany: {
+          args: Prisma.CreditGiftDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CreditGiftUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CreditGiftUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditGiftPayload>[]
+        }
+        upsert: {
+          args: Prisma.CreditGiftUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditGiftPayload>
+        }
+        aggregate: {
+          args: Prisma.CreditGiftAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCreditGift>
+        }
+        groupBy: {
+          args: Prisma.CreditGiftGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CreditGiftGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CreditGiftCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CreditGiftCountAggregateOutputType> | number
+        }
+      }
+    }
     BonusClaim: {
       payload: Prisma.$BonusClaimPayload<ExtArgs>
       fields: Prisma.BonusClaimFieldRefs
@@ -2052,6 +2128,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.BackupSettingsCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.BackupSettingsCountAggregateOutputType> | number
+        }
+      }
+    }
+    AppUpdate: {
+      payload: Prisma.$AppUpdatePayload<ExtArgs>
+      fields: Prisma.AppUpdateFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AppUpdateFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppUpdatePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AppUpdateFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppUpdatePayload>
+        }
+        findFirst: {
+          args: Prisma.AppUpdateFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppUpdatePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AppUpdateFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppUpdatePayload>
+        }
+        findMany: {
+          args: Prisma.AppUpdateFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppUpdatePayload>[]
+        }
+        create: {
+          args: Prisma.AppUpdateCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppUpdatePayload>
+        }
+        createMany: {
+          args: Prisma.AppUpdateCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AppUpdateCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppUpdatePayload>[]
+        }
+        delete: {
+          args: Prisma.AppUpdateDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppUpdatePayload>
+        }
+        update: {
+          args: Prisma.AppUpdateUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppUpdatePayload>
+        }
+        deleteMany: {
+          args: Prisma.AppUpdateDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AppUpdateUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AppUpdateUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppUpdatePayload>[]
+        }
+        upsert: {
+          args: Prisma.AppUpdateUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppUpdatePayload>
+        }
+        aggregate: {
+          args: Prisma.AppUpdateAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAppUpdate>
+        }
+        groupBy: {
+          args: Prisma.AppUpdateGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AppUpdateGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AppUpdateCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AppUpdateCountAggregateOutputType> | number
         }
       }
     }
@@ -2474,6 +2624,7 @@ export const DeviceScalarFieldEnum = {
   tokenHash: 'tokenHash',
   platform: 'platform',
   appVersion: 'appVersion',
+  appBuild: 'appBuild',
   userId: 'userId',
   createdAt: 'createdAt',
   lastSeenAt: 'lastSeenAt',
@@ -2521,6 +2672,19 @@ export const CreditTransactionScalarFieldEnum = {
 } as const
 
 export type CreditTransactionScalarFieldEnum = (typeof CreditTransactionScalarFieldEnum)[keyof typeof CreditTransactionScalarFieldEnum]
+
+
+export const CreditGiftScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  transactionId: 'transactionId',
+  amount: 'amount',
+  message: 'message',
+  createdAt: 'createdAt',
+  seenAt: 'seenAt'
+} as const
+
+export type CreditGiftScalarFieldEnum = (typeof CreditGiftScalarFieldEnum)[keyof typeof CreditGiftScalarFieldEnum]
 
 
 export const BonusClaimScalarFieldEnum = {
@@ -2604,6 +2768,19 @@ export const BackupSettingsScalarFieldEnum = {
 } as const
 
 export type BackupSettingsScalarFieldEnum = (typeof BackupSettingsScalarFieldEnum)[keyof typeof BackupSettingsScalarFieldEnum]
+
+
+export const AppUpdateScalarFieldEnum = {
+  id: 'id',
+  mode: 'mode',
+  version: 'version',
+  build: 'build',
+  notes: 'notes',
+  updatedById: 'updatedById',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AppUpdateScalarFieldEnum = (typeof AppUpdateScalarFieldEnum)[keyof typeof AppUpdateScalarFieldEnum]
 
 
 export const PushMessageScalarFieldEnum = {
@@ -3130,11 +3307,13 @@ export type GlobalOmitConfig = {
   userSession?: Prisma.UserSessionOmit
   userRefreshToken?: Prisma.UserRefreshTokenOmit
   creditTransaction?: Prisma.CreditTransactionOmit
+  creditGift?: Prisma.CreditGiftOmit
   bonusClaim?: Prisma.BonusClaimOmit
   referral?: Prisma.ReferralOmit
   creditSettings?: Prisma.CreditSettingsOmit
   pricingRule?: Prisma.PricingRuleOmit
   backupSettings?: Prisma.BackupSettingsOmit
+  appUpdate?: Prisma.AppUpdateOmit
   pushMessage?: Prisma.PushMessageOmit
   voice?: Prisma.VoiceOmit
 }

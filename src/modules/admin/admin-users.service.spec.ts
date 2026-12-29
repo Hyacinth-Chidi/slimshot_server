@@ -26,8 +26,13 @@ function build(found: Record<string, unknown> | null = user) {
       count: jest.fn(async ({ where }: { where: { createdAt?: unknown } }) => (where.createdAt ? 86 : 1284)),
     },
     $queryRaw: jest.fn(async (..._args: unknown[]) => [] as unknown[]),
+    creditGift: { create: jest.fn(async (_args: unknown) => ({ id: 'gift-1' })) },
+    $transaction: jest.fn(),
   };
-  const ledger = { post: jest.fn(async (_input: unknown) => ({ transaction: { balanceAfter: 17 }, replayed: false })) };
+  prisma.$transaction.mockImplementation(async (work: (tx: unknown) => Promise<unknown>) => work(prisma));
+  const ledger = {
+    post: jest.fn(async (_input: unknown, _tx?: unknown) => ({ transaction: { id: 'tx-1', balanceAfter: 17 }, replayed: false })),
+  };
   const credits = { history: jest.fn(async () => ({ items: [], nextCursor: null })) };
   const deletion = { deleteAccount: jest.fn(async () => undefined) };
   const audit = { record: jest.fn(async (_e: unknown) => undefined) };
@@ -95,6 +100,38 @@ describe('AdminUsersService', () => {
     expect(audit.record).toHaveBeenCalledWith(
       expect.objectContaining({ action: 'credits.adjusted', entityId: 'u1', after: { amount: 5, reason: 'Goodwill' } }),
     );
+  });
+
+  it('sends an adjustment as a gift, in the ledger entry\'s own transaction', async () => {
+    const { svc, ledger, prisma, audit } = build();
+    await expect(svc.adjust('u1', 500, 'Giveaway winner', 'admin-1', { message: 'Congratulations!' })).resolves.toEqual({ balance: 17 });
+    expect(ledger.post).toHaveBeenCalledWith(expect.objectContaining({ type: 'admin_adjustment', amount: 500 }), prisma);
+    expect(prisma.creditGift.create).toHaveBeenCalledWith({
+      data: { userId: 'u1', transactionId: 'tx-1', amount: 500, message: 'Congratulations!' },
+    });
+    expect(audit.record).toHaveBeenCalledWith(
+      expect.objectContaining({ action: 'credits.gifted', after: { amount: 500, reason: 'Giveaway winner', message: 'Congratulations!' } }),
+    );
+  });
+
+  it('thanks them when the gift has no message of its own', async () => {
+    const { svc, prisma } = build();
+    await svc.adjust('u1', 5, 'Goodwill', 'admin-1', {});
+    expect(prisma.creditGift.create).toHaveBeenCalledWith({ data: expect.objectContaining({ message: 'Thank you for creating with us.' }) });
+  });
+
+  it('never makes a gift of credits taken away', async () => {
+    const { svc, ledger, prisma } = build();
+    const error = await errorOf(svc.adjust('u1', -5, 'Mistake', 'admin-1', { message: 'Hi' }));
+    expect(error.getStatus()).toBe(422);
+    expect(ledger.post).not.toHaveBeenCalled();
+    expect(prisma.creditGift.create).not.toHaveBeenCalled();
+  });
+
+  it('makes no gift of a plain adjustment', async () => {
+    const { svc, prisma } = build();
+    await svc.adjust('u1', 5, 'Goodwill', 'admin-1');
+    expect(prisma.creditGift.create).not.toHaveBeenCalled();
   });
 
   it('refuses an adjustment below zero with 422 and the balance', async () => {

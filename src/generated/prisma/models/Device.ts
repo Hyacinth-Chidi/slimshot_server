@@ -20,8 +20,18 @@ export type DeviceModel = runtime.Types.Result.DefaultSelection<Prisma.$DevicePa
 
 export type AggregateDevice = {
   _count: DeviceCountAggregateOutputType | null
+  _avg: DeviceAvgAggregateOutputType | null
+  _sum: DeviceSumAggregateOutputType | null
   _min: DeviceMinAggregateOutputType | null
   _max: DeviceMaxAggregateOutputType | null
+}
+
+export type DeviceAvgAggregateOutputType = {
+  appBuild: number | null
+}
+
+export type DeviceSumAggregateOutputType = {
+  appBuild: number | null
 }
 
 export type DeviceMinAggregateOutputType = {
@@ -29,6 +39,7 @@ export type DeviceMinAggregateOutputType = {
   tokenHash: string | null
   platform: string | null
   appVersion: string | null
+  appBuild: number | null
   userId: string | null
   createdAt: Date | null
   lastSeenAt: Date | null
@@ -41,6 +52,7 @@ export type DeviceMaxAggregateOutputType = {
   tokenHash: string | null
   platform: string | null
   appVersion: string | null
+  appBuild: number | null
   userId: string | null
   createdAt: Date | null
   lastSeenAt: Date | null
@@ -53,6 +65,7 @@ export type DeviceCountAggregateOutputType = {
   tokenHash: number
   platform: number
   appVersion: number
+  appBuild: number
   userId: number
   createdAt: number
   lastSeenAt: number
@@ -62,11 +75,20 @@ export type DeviceCountAggregateOutputType = {
 }
 
 
+export type DeviceAvgAggregateInputType = {
+  appBuild?: true
+}
+
+export type DeviceSumAggregateInputType = {
+  appBuild?: true
+}
+
 export type DeviceMinAggregateInputType = {
   id?: true
   tokenHash?: true
   platform?: true
   appVersion?: true
+  appBuild?: true
   userId?: true
   createdAt?: true
   lastSeenAt?: true
@@ -79,6 +101,7 @@ export type DeviceMaxAggregateInputType = {
   tokenHash?: true
   platform?: true
   appVersion?: true
+  appBuild?: true
   userId?: true
   createdAt?: true
   lastSeenAt?: true
@@ -91,6 +114,7 @@ export type DeviceCountAggregateInputType = {
   tokenHash?: true
   platform?: true
   appVersion?: true
+  appBuild?: true
   userId?: true
   createdAt?: true
   lastSeenAt?: true
@@ -137,6 +161,18 @@ export type DeviceAggregateArgs<ExtArgs extends runtime.Types.Extensions.Interna
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: DeviceAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: DeviceSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: DeviceMinAggregateInputType
@@ -167,6 +203,8 @@ export type DeviceGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalA
   take?: number
   skip?: number
   _count?: DeviceCountAggregateInputType | true
+  _avg?: DeviceAvgAggregateInputType
+  _sum?: DeviceSumAggregateInputType
   _min?: DeviceMinAggregateInputType
   _max?: DeviceMaxAggregateInputType
 }
@@ -176,12 +214,15 @@ export type DeviceGroupByOutputType = {
   tokenHash: string
   platform: string | null
   appVersion: string | null
+  appBuild: number | null
   userId: string | null
   createdAt: Date
   lastSeenAt: Date
   pushToken: string | null
   pushTokenAt: Date | null
   _count: DeviceCountAggregateOutputType | null
+  _avg: DeviceAvgAggregateOutputType | null
+  _sum: DeviceSumAggregateOutputType | null
   _min: DeviceMinAggregateOutputType | null
   _max: DeviceMaxAggregateOutputType | null
 }
@@ -209,6 +250,7 @@ export type DeviceWhereInput = {
   tokenHash?: Prisma.StringFilter<"Device"> | string
   platform?: Prisma.StringNullableFilter<"Device"> | string | null
   appVersion?: Prisma.StringNullableFilter<"Device"> | string | null
+  appBuild?: Prisma.IntNullableFilter<"Device"> | number | null
   userId?: Prisma.StringNullableFilter<"Device"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Device"> | Date | string
   lastSeenAt?: Prisma.DateTimeFilter<"Device"> | Date | string
@@ -223,6 +265,7 @@ export type DeviceOrderByWithRelationInput = {
   tokenHash?: Prisma.SortOrder
   platform?: Prisma.SortOrderInput | Prisma.SortOrder
   appVersion?: Prisma.SortOrderInput | Prisma.SortOrder
+  appBuild?: Prisma.SortOrderInput | Prisma.SortOrder
   userId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   lastSeenAt?: Prisma.SortOrder
@@ -241,6 +284,7 @@ export type DeviceWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.DeviceWhereInput | Prisma.DeviceWhereInput[]
   platform?: Prisma.StringNullableFilter<"Device"> | string | null
   appVersion?: Prisma.StringNullableFilter<"Device"> | string | null
+  appBuild?: Prisma.IntNullableFilter<"Device"> | number | null
   userId?: Prisma.StringNullableFilter<"Device"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Device"> | Date | string
   lastSeenAt?: Prisma.DateTimeFilter<"Device"> | Date | string
@@ -254,14 +298,17 @@ export type DeviceOrderByWithAggregationInput = {
   tokenHash?: Prisma.SortOrder
   platform?: Prisma.SortOrderInput | Prisma.SortOrder
   appVersion?: Prisma.SortOrderInput | Prisma.SortOrder
+  appBuild?: Prisma.SortOrderInput | Prisma.SortOrder
   userId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   lastSeenAt?: Prisma.SortOrder
   pushToken?: Prisma.SortOrderInput | Prisma.SortOrder
   pushTokenAt?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.DeviceCountOrderByAggregateInput
+  _avg?: Prisma.DeviceAvgOrderByAggregateInput
   _max?: Prisma.DeviceMaxOrderByAggregateInput
   _min?: Prisma.DeviceMinOrderByAggregateInput
+  _sum?: Prisma.DeviceSumOrderByAggregateInput
 }
 
 export type DeviceScalarWhereWithAggregatesInput = {
@@ -272,6 +319,7 @@ export type DeviceScalarWhereWithAggregatesInput = {
   tokenHash?: Prisma.StringWithAggregatesFilter<"Device"> | string
   platform?: Prisma.StringNullableWithAggregatesFilter<"Device"> | string | null
   appVersion?: Prisma.StringNullableWithAggregatesFilter<"Device"> | string | null
+  appBuild?: Prisma.IntNullableWithAggregatesFilter<"Device"> | number | null
   userId?: Prisma.StringNullableWithAggregatesFilter<"Device"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Device"> | Date | string
   lastSeenAt?: Prisma.DateTimeWithAggregatesFilter<"Device"> | Date | string
@@ -284,6 +332,7 @@ export type DeviceCreateInput = {
   tokenHash: string
   platform?: string | null
   appVersion?: string | null
+  appBuild?: number | null
   createdAt?: Date | string
   lastSeenAt?: Date | string
   pushToken?: string | null
@@ -297,6 +346,7 @@ export type DeviceUncheckedCreateInput = {
   tokenHash: string
   platform?: string | null
   appVersion?: string | null
+  appBuild?: number | null
   userId?: string | null
   createdAt?: Date | string
   lastSeenAt?: Date | string
@@ -310,6 +360,7 @@ export type DeviceUpdateInput = {
   tokenHash?: Prisma.StringFieldUpdateOperationsInput | string
   platform?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appBuild?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastSeenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pushToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -323,6 +374,7 @@ export type DeviceUncheckedUpdateInput = {
   tokenHash?: Prisma.StringFieldUpdateOperationsInput | string
   platform?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appBuild?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastSeenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -336,6 +388,7 @@ export type DeviceCreateManyInput = {
   tokenHash: string
   platform?: string | null
   appVersion?: string | null
+  appBuild?: number | null
   userId?: string | null
   createdAt?: Date | string
   lastSeenAt?: Date | string
@@ -348,6 +401,7 @@ export type DeviceUpdateManyMutationInput = {
   tokenHash?: Prisma.StringFieldUpdateOperationsInput | string
   platform?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appBuild?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastSeenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pushToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -359,6 +413,7 @@ export type DeviceUncheckedUpdateManyInput = {
   tokenHash?: Prisma.StringFieldUpdateOperationsInput | string
   platform?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appBuild?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastSeenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -381,6 +436,7 @@ export type DeviceCountOrderByAggregateInput = {
   tokenHash?: Prisma.SortOrder
   platform?: Prisma.SortOrder
   appVersion?: Prisma.SortOrder
+  appBuild?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   lastSeenAt?: Prisma.SortOrder
@@ -388,11 +444,16 @@ export type DeviceCountOrderByAggregateInput = {
   pushTokenAt?: Prisma.SortOrder
 }
 
+export type DeviceAvgOrderByAggregateInput = {
+  appBuild?: Prisma.SortOrder
+}
+
 export type DeviceMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   tokenHash?: Prisma.SortOrder
   platform?: Prisma.SortOrder
   appVersion?: Prisma.SortOrder
+  appBuild?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   lastSeenAt?: Prisma.SortOrder
@@ -405,11 +466,16 @@ export type DeviceMinOrderByAggregateInput = {
   tokenHash?: Prisma.SortOrder
   platform?: Prisma.SortOrder
   appVersion?: Prisma.SortOrder
+  appBuild?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   lastSeenAt?: Prisma.SortOrder
   pushToken?: Prisma.SortOrder
   pushTokenAt?: Prisma.SortOrder
+}
+
+export type DeviceSumOrderByAggregateInput = {
+  appBuild?: Prisma.SortOrder
 }
 
 export type DeviceScalarRelationFilter = {
@@ -478,6 +544,7 @@ export type DeviceCreateWithoutUserInput = {
   tokenHash: string
   platform?: string | null
   appVersion?: string | null
+  appBuild?: number | null
   createdAt?: Date | string
   lastSeenAt?: Date | string
   pushToken?: string | null
@@ -490,6 +557,7 @@ export type DeviceUncheckedCreateWithoutUserInput = {
   tokenHash: string
   platform?: string | null
   appVersion?: string | null
+  appBuild?: number | null
   createdAt?: Date | string
   lastSeenAt?: Date | string
   pushToken?: string | null
@@ -531,6 +599,7 @@ export type DeviceScalarWhereInput = {
   tokenHash?: Prisma.StringFilter<"Device"> | string
   platform?: Prisma.StringNullableFilter<"Device"> | string | null
   appVersion?: Prisma.StringNullableFilter<"Device"> | string | null
+  appBuild?: Prisma.IntNullableFilter<"Device"> | number | null
   userId?: Prisma.StringNullableFilter<"Device"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Device"> | Date | string
   lastSeenAt?: Prisma.DateTimeFilter<"Device"> | Date | string
@@ -543,6 +612,7 @@ export type DeviceCreateWithoutSessionsInput = {
   tokenHash: string
   platform?: string | null
   appVersion?: string | null
+  appBuild?: number | null
   createdAt?: Date | string
   lastSeenAt?: Date | string
   pushToken?: string | null
@@ -555,6 +625,7 @@ export type DeviceUncheckedCreateWithoutSessionsInput = {
   tokenHash: string
   platform?: string | null
   appVersion?: string | null
+  appBuild?: number | null
   userId?: string | null
   createdAt?: Date | string
   lastSeenAt?: Date | string
@@ -583,6 +654,7 @@ export type DeviceUpdateWithoutSessionsInput = {
   tokenHash?: Prisma.StringFieldUpdateOperationsInput | string
   platform?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appBuild?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastSeenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pushToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -595,6 +667,7 @@ export type DeviceUncheckedUpdateWithoutSessionsInput = {
   tokenHash?: Prisma.StringFieldUpdateOperationsInput | string
   platform?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appBuild?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastSeenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -607,6 +680,7 @@ export type DeviceCreateManyUserInput = {
   tokenHash: string
   platform?: string | null
   appVersion?: string | null
+  appBuild?: number | null
   createdAt?: Date | string
   lastSeenAt?: Date | string
   pushToken?: string | null
@@ -618,6 +692,7 @@ export type DeviceUpdateWithoutUserInput = {
   tokenHash?: Prisma.StringFieldUpdateOperationsInput | string
   platform?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appBuild?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastSeenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pushToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -630,6 +705,7 @@ export type DeviceUncheckedUpdateWithoutUserInput = {
   tokenHash?: Prisma.StringFieldUpdateOperationsInput | string
   platform?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appBuild?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastSeenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pushToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -642,6 +718,7 @@ export type DeviceUncheckedUpdateManyWithoutUserInput = {
   tokenHash?: Prisma.StringFieldUpdateOperationsInput | string
   platform?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   appVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appBuild?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastSeenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pushToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -684,6 +761,7 @@ export type DeviceSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   tokenHash?: boolean
   platform?: boolean
   appVersion?: boolean
+  appBuild?: boolean
   userId?: boolean
   createdAt?: boolean
   lastSeenAt?: boolean
@@ -699,6 +777,7 @@ export type DeviceSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   tokenHash?: boolean
   platform?: boolean
   appVersion?: boolean
+  appBuild?: boolean
   userId?: boolean
   createdAt?: boolean
   lastSeenAt?: boolean
@@ -712,6 +791,7 @@ export type DeviceSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   tokenHash?: boolean
   platform?: boolean
   appVersion?: boolean
+  appBuild?: boolean
   userId?: boolean
   createdAt?: boolean
   lastSeenAt?: boolean
@@ -725,6 +805,7 @@ export type DeviceSelectScalar = {
   tokenHash?: boolean
   platform?: boolean
   appVersion?: boolean
+  appBuild?: boolean
   userId?: boolean
   createdAt?: boolean
   lastSeenAt?: boolean
@@ -732,7 +813,7 @@ export type DeviceSelectScalar = {
   pushTokenAt?: boolean
 }
 
-export type DeviceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tokenHash" | "platform" | "appVersion" | "userId" | "createdAt" | "lastSeenAt" | "pushToken" | "pushTokenAt", ExtArgs["result"]["device"]>
+export type DeviceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tokenHash" | "platform" | "appVersion" | "appBuild" | "userId" | "createdAt" | "lastSeenAt" | "pushToken" | "pushTokenAt", ExtArgs["result"]["device"]>
 export type DeviceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.Device$userArgs<ExtArgs>
   sessions?: boolean | Prisma.Device$sessionsArgs<ExtArgs>
@@ -755,7 +836,11 @@ export type $DevicePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     id: string
     tokenHash: string
     platform: string | null
+    /**
+     * The version the install last said it runs, and its build number.
+     */
     appVersion: string | null
+    appBuild: number | null
     userId: string | null
     createdAt: Date
     lastSeenAt: Date
@@ -1193,6 +1278,7 @@ export interface DeviceFieldRefs {
   readonly tokenHash: Prisma.FieldRef<"Device", 'String'>
   readonly platform: Prisma.FieldRef<"Device", 'String'>
   readonly appVersion: Prisma.FieldRef<"Device", 'String'>
+  readonly appBuild: Prisma.FieldRef<"Device", 'Int'>
   readonly userId: Prisma.FieldRef<"Device", 'String'>
   readonly createdAt: Prisma.FieldRef<"Device", 'DateTime'>
   readonly lastSeenAt: Prisma.FieldRef<"Device", 'DateTime'>

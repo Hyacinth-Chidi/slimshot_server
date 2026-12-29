@@ -249,6 +249,7 @@ export type CreditTransactionWhereInput = {
   metadata?: Prisma.JsonNullableFilter<"CreditTransaction">
   createdAt?: Prisma.DateTimeFilter<"CreditTransaction"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  gift?: Prisma.XOR<Prisma.CreditGiftNullableScalarRelationFilter, Prisma.CreditGiftWhereInput> | null
 }
 
 export type CreditTransactionOrderByWithRelationInput = {
@@ -262,6 +263,7 @@ export type CreditTransactionOrderByWithRelationInput = {
   metadata?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
+  gift?: Prisma.CreditGiftOrderByWithRelationInput
 }
 
 export type CreditTransactionWhereUniqueInput = Prisma.AtLeast<{
@@ -278,6 +280,7 @@ export type CreditTransactionWhereUniqueInput = Prisma.AtLeast<{
   metadata?: Prisma.JsonNullableFilter<"CreditTransaction">
   createdAt?: Prisma.DateTimeFilter<"CreditTransaction"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  gift?: Prisma.XOR<Prisma.CreditGiftNullableScalarRelationFilter, Prisma.CreditGiftWhereInput> | null
 }, "id" | "idempotencyKey">
 
 export type CreditTransactionOrderByWithAggregationInput = {
@@ -322,6 +325,7 @@ export type CreditTransactionCreateInput = {
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutLedgerInput
+  gift?: Prisma.CreditGiftCreateNestedOneWithoutTransactionInput
 }
 
 export type CreditTransactionUncheckedCreateInput = {
@@ -334,6 +338,7 @@ export type CreditTransactionUncheckedCreateInput = {
   reference?: string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
+  gift?: Prisma.CreditGiftUncheckedCreateNestedOneWithoutTransactionInput
 }
 
 export type CreditTransactionUpdateInput = {
@@ -346,6 +351,7 @@ export type CreditTransactionUpdateInput = {
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutLedgerNestedInput
+  gift?: Prisma.CreditGiftUpdateOneWithoutTransactionNestedInput
 }
 
 export type CreditTransactionUncheckedUpdateInput = {
@@ -358,6 +364,7 @@ export type CreditTransactionUncheckedUpdateInput = {
   reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  gift?: Prisma.CreditGiftUncheckedUpdateOneWithoutTransactionNestedInput
 }
 
 export type CreditTransactionCreateManyInput = {
@@ -449,6 +456,11 @@ export type CreditTransactionSumOrderByAggregateInput = {
   balanceAfter?: Prisma.SortOrder
 }
 
+export type CreditTransactionScalarRelationFilter = {
+  is?: Prisma.CreditTransactionWhereInput
+  isNot?: Prisma.CreditTransactionWhereInput
+}
+
 export type CreditTransactionCreateNestedManyWithoutUserInput = {
   create?: Prisma.XOR<Prisma.CreditTransactionCreateWithoutUserInput, Prisma.CreditTransactionUncheckedCreateWithoutUserInput> | Prisma.CreditTransactionCreateWithoutUserInput[] | Prisma.CreditTransactionUncheckedCreateWithoutUserInput[]
   connectOrCreate?: Prisma.CreditTransactionCreateOrConnectWithoutUserInput | Prisma.CreditTransactionCreateOrConnectWithoutUserInput[]
@@ -495,6 +507,20 @@ export type EnumCreditTxTypeFieldUpdateOperationsInput = {
   set?: $Enums.CreditTxType
 }
 
+export type CreditTransactionCreateNestedOneWithoutGiftInput = {
+  create?: Prisma.XOR<Prisma.CreditTransactionCreateWithoutGiftInput, Prisma.CreditTransactionUncheckedCreateWithoutGiftInput>
+  connectOrCreate?: Prisma.CreditTransactionCreateOrConnectWithoutGiftInput
+  connect?: Prisma.CreditTransactionWhereUniqueInput
+}
+
+export type CreditTransactionUpdateOneRequiredWithoutGiftNestedInput = {
+  create?: Prisma.XOR<Prisma.CreditTransactionCreateWithoutGiftInput, Prisma.CreditTransactionUncheckedCreateWithoutGiftInput>
+  connectOrCreate?: Prisma.CreditTransactionCreateOrConnectWithoutGiftInput
+  upsert?: Prisma.CreditTransactionUpsertWithoutGiftInput
+  connect?: Prisma.CreditTransactionWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CreditTransactionUpdateToOneWithWhereWithoutGiftInput, Prisma.CreditTransactionUpdateWithoutGiftInput>, Prisma.CreditTransactionUncheckedUpdateWithoutGiftInput>
+}
+
 export type CreditTransactionCreateWithoutUserInput = {
   id?: string
   type: $Enums.CreditTxType
@@ -504,6 +530,7 @@ export type CreditTransactionCreateWithoutUserInput = {
   reference?: string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
+  gift?: Prisma.CreditGiftCreateNestedOneWithoutTransactionInput
 }
 
 export type CreditTransactionUncheckedCreateWithoutUserInput = {
@@ -515,6 +542,7 @@ export type CreditTransactionUncheckedCreateWithoutUserInput = {
   reference?: string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
+  gift?: Prisma.CreditGiftUncheckedCreateNestedOneWithoutTransactionInput
 }
 
 export type CreditTransactionCreateOrConnectWithoutUserInput = {
@@ -558,6 +586,70 @@ export type CreditTransactionScalarWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"CreditTransaction"> | Date | string
 }
 
+export type CreditTransactionCreateWithoutGiftInput = {
+  id?: string
+  type: $Enums.CreditTxType
+  amount: number
+  balanceAfter: number
+  idempotencyKey: string
+  reference?: string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutLedgerInput
+}
+
+export type CreditTransactionUncheckedCreateWithoutGiftInput = {
+  id?: string
+  userId: string
+  type: $Enums.CreditTxType
+  amount: number
+  balanceAfter: number
+  idempotencyKey: string
+  reference?: string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+}
+
+export type CreditTransactionCreateOrConnectWithoutGiftInput = {
+  where: Prisma.CreditTransactionWhereUniqueInput
+  create: Prisma.XOR<Prisma.CreditTransactionCreateWithoutGiftInput, Prisma.CreditTransactionUncheckedCreateWithoutGiftInput>
+}
+
+export type CreditTransactionUpsertWithoutGiftInput = {
+  update: Prisma.XOR<Prisma.CreditTransactionUpdateWithoutGiftInput, Prisma.CreditTransactionUncheckedUpdateWithoutGiftInput>
+  create: Prisma.XOR<Prisma.CreditTransactionCreateWithoutGiftInput, Prisma.CreditTransactionUncheckedCreateWithoutGiftInput>
+  where?: Prisma.CreditTransactionWhereInput
+}
+
+export type CreditTransactionUpdateToOneWithWhereWithoutGiftInput = {
+  where?: Prisma.CreditTransactionWhereInput
+  data: Prisma.XOR<Prisma.CreditTransactionUpdateWithoutGiftInput, Prisma.CreditTransactionUncheckedUpdateWithoutGiftInput>
+}
+
+export type CreditTransactionUpdateWithoutGiftInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumCreditTxTypeFieldUpdateOperationsInput | $Enums.CreditTxType
+  amount?: Prisma.IntFieldUpdateOperationsInput | number
+  balanceAfter?: Prisma.IntFieldUpdateOperationsInput | number
+  idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
+  reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutLedgerNestedInput
+}
+
+export type CreditTransactionUncheckedUpdateWithoutGiftInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumCreditTxTypeFieldUpdateOperationsInput | $Enums.CreditTxType
+  amount?: Prisma.IntFieldUpdateOperationsInput | number
+  balanceAfter?: Prisma.IntFieldUpdateOperationsInput | number
+  idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
+  reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
 export type CreditTransactionCreateManyUserInput = {
   id?: string
   type: $Enums.CreditTxType
@@ -578,6 +670,7 @@ export type CreditTransactionUpdateWithoutUserInput = {
   reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  gift?: Prisma.CreditGiftUpdateOneWithoutTransactionNestedInput
 }
 
 export type CreditTransactionUncheckedUpdateWithoutUserInput = {
@@ -589,6 +682,7 @@ export type CreditTransactionUncheckedUpdateWithoutUserInput = {
   reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  gift?: Prisma.CreditGiftUncheckedUpdateOneWithoutTransactionNestedInput
 }
 
 export type CreditTransactionUncheckedUpdateManyWithoutUserInput = {
@@ -615,6 +709,7 @@ export type CreditTransactionSelect<ExtArgs extends runtime.Types.Extensions.Int
   metadata?: boolean
   createdAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  gift?: boolean | Prisma.CreditTransaction$giftArgs<ExtArgs>
 }, ExtArgs["result"]["creditTransaction"]>
 
 export type CreditTransactionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -658,6 +753,7 @@ export type CreditTransactionSelectScalar = {
 export type CreditTransactionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "type" | "amount" | "balanceAfter" | "idempotencyKey" | "reference" | "metadata" | "createdAt", ExtArgs["result"]["creditTransaction"]>
 export type CreditTransactionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  gift?: boolean | Prisma.CreditTransaction$giftArgs<ExtArgs>
 }
 export type CreditTransactionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -670,6 +766,7 @@ export type $CreditTransactionPayload<ExtArgs extends runtime.Types.Extensions.I
   name: "CreditTransaction"
   objects: {
     user: Prisma.$UserPayload<ExtArgs>
+    gift: Prisma.$CreditGiftPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1076,6 +1173,7 @@ readonly fields: CreditTransactionFieldRefs;
 export interface Prisma__CreditTransactionClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  gift<T extends Prisma.CreditTransaction$giftArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CreditTransaction$giftArgs<ExtArgs>>): Prisma.Prisma__CreditGiftClient<runtime.Types.Result.GetResult<Prisma.$CreditGiftPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1512,6 +1610,25 @@ export type CreditTransactionDeleteManyArgs<ExtArgs extends runtime.Types.Extens
    * Limit how many CreditTransactions to delete.
    */
   limit?: number
+}
+
+/**
+ * CreditTransaction.gift
+ */
+export type CreditTransaction$giftArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CreditGift
+   */
+  select?: Prisma.CreditGiftSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CreditGift
+   */
+  omit?: Prisma.CreditGiftOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CreditGiftInclude<ExtArgs> | null
+  where?: Prisma.CreditGiftWhereInput
 }
 
 /**

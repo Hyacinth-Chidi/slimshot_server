@@ -13,6 +13,7 @@ function build(
     userRefreshToken: { updateMany: jest.fn(async () => ({ count: 2 })) },
     userSession: { updateMany: jest.fn(async () => ({ count: 1 })) },
     device: { updateMany: jest.fn(async () => ({ count: 1 })) },
+    creditGift: { deleteMany: jest.fn(async () => ({ count: 1 })) },
     bonusClaim: { deleteMany: jest.fn() },
   };
   const prisma = {
@@ -50,6 +51,7 @@ describe('AccountDeletionService.deleteAccount', () => {
       data: { revokedAt: expect.any(Date) },
     });
     expect(tx.device.updateMany).toHaveBeenCalledWith({ where: { userId: 'u1' }, data: { userId: null } });
+    expect(tx.creditGift.deleteMany).toHaveBeenCalledWith({ where: { userId: 'u1' } });
     expect(tx.user.update).toHaveBeenCalledWith({
       where: { id: 'u1' },
       data: {

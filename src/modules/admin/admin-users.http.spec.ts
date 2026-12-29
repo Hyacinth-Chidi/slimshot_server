@@ -59,7 +59,19 @@ describe('admin users API over HTTP', () => {
 
   it('adjusts with 200 and the admin id', async () => {
     expect((await send('POST', '/users/u1/adjustments', { amount: -3, reason: 'Refund dispute' })).status).toBe(200);
-    expect(users.adjust).toHaveBeenCalledWith('u1', -3, 'Refund dispute', 'admin-1');
+    expect(users.adjust).toHaveBeenCalledWith('u1', -3, 'Refund dispute', 'admin-1', undefined);
+  });
+
+  it('passes on a gift, its message trimmed', async () => {
+    const body = { amount: 500, reason: 'Giveaway winner', gift: { message: '  Congratulations!  ' } };
+    expect((await send('POST', '/users/u1/adjustments', body)).status).toBe(200);
+    expect(users.adjust).toHaveBeenCalledWith('u1', 500, 'Giveaway winner', 'admin-1', { message: 'Congratulations!' });
+  });
+
+  it.each([[{ message: 'x'.repeat(121) }], [{ message: 5 }], [{ note: 'hello' }], ['yes']])('422s the gift %j', async (gift) => {
+    users.adjust.mockClear();
+    expect((await send('POST', '/users/u1/adjustments', { amount: 5, reason: 'Goodwill', gift })).status).toBe(422);
+    expect(users.adjust).not.toHaveBeenCalled();
   });
 
   it.each([

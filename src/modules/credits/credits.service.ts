@@ -17,6 +17,8 @@ export interface HistoryItem {
    * included.
    */
   feature: CreditFeature | null;
+  /** Credits an admin sent as a gift. */
+  gift: boolean;
 }
 
 const FEATURES = new Set<string>(Object.values(CreditFeature));
@@ -51,14 +53,15 @@ export class CreditsService {
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: limit + 1,
       ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
-      select: { id: true, type: true, amount: true, balanceAfter: true, createdAt: true, reference: true, metadata: true },
+      select: { id: true, type: true, amount: true, balanceAfter: true, createdAt: true, reference: true, metadata: true, gift: { select: { id: true } } },
     });
     const page = rows.slice(0, limit);
     const charged = await this.chargedFeatures(userId, page);
     // The reference and the metadata stay here: they hold job ids, voices and
     // pricing internals, which no client needs to name an entry.
-    const items = page.map(({ reference, metadata, ...entry }) => ({
+    const items = page.map(({ reference, metadata, gift, ...entry }) => ({
       ...entry,
+      gift: gift != null,
       feature:
         entry.type === CreditTxType.feature_charge
           ? featureIn(metadata)

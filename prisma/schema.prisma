@@ -225,6 +225,7 @@ model User {
   sessions         UserSession[]
   devices          Device[]
   ledger           CreditTransaction[]
+  gifts            CreditGift[]
   referralsMade    Referral[]          @relation("ReferralInviter")
   referralReceived Referral?           @relation("ReferralInvitee")
 }
@@ -357,7 +358,9 @@ model Device {
   id          String    @id @default(cuid())
   tokenHash   String    @unique
   platform    String?
+  /// The version the install last said it runs, and its build number.
   appVersion  String?
+  appBuild    Int?
   userId      String?
   createdAt   DateTime  @default(now())
   lastSeenAt  DateTime  @default(now())
@@ -448,10 +451,28 @@ model CreditTransaction {
   metadata       Json?
   createdAt      DateTime     @default(now())
 
-  user User @relation(fields: [userId], references: [id])
+  user User        @relation(fields: [userId], references: [id])
+  gift CreditGift?
 
   @@index([userId, createdAt(sort: Desc)])
   @@index([type, createdAt])
+}
+
+/// Credits an admin added as a gift: the app shows it once, with the message, until it is seen.
+/// Made in the same transaction as its ledger entry.
+model CreditGift {
+  id            String    @id @default(cuid())
+  userId        String
+  transactionId String    @unique
+  amount        Int
+  message       String
+  createdAt     DateTime  @default(now())
+  seenAt        DateTime?
+
+  user        User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transaction CreditTransaction @relation(fields: [transactionId], references: [id])
+
+  @@index([userId, seenAt])
 }
 
 /// Who already received a signup bonus: HMACs only, no user link, kept after deletion.
@@ -505,23 +526,23 @@ model CreditSettings {
 
 /// Immutable once created; a price change is a new version. One active per feature (partial index).
 model PricingRule {
-  id            String        @id @default(cuid())
-  feature       CreditFeature
-  version       Int
-  mode          PricingMode
-  perJobCredits Int?
-  tiers         Json?
+  id              String        @id @default(cuid())
+  feature         CreditFeature
+  version         Int
+  mode            PricingMode
+  perJobCredits   Int?
+  tiers           Json?
   /// per_second: credits per started block of this many seconds, never below minCredits.
-  blockSeconds  Int?
+  blockSeconds    Int?
   /// per_characters: credits per started block of this many characters, never below minCredits.
   blockCharacters Int?
-  blockCredits  Int?
-  minCredits    Int?
-  isActive      Boolean       @default(false)
-  note          String?
-  createdById   String
-  createdAt     DateTime      @default(now())
-  activatedAt   DateTime?
+  blockCredits    Int?
+  minCredits      Int?
+  isActive        Boolean       @default(false)
+  note            String?
+  createdById     String
+  createdAt       DateTime      @default(now())
+  activatedAt     DateTime?
 
   @@unique([feature, version])
 }
@@ -540,6 +561,20 @@ model BackupSettings {
   lastRunTrigger String?
   updatedById    String?
   updatedAt      DateTime  @updatedAt
+}
+
+/// What the app's update screen says and whether it can be passed: one row per platform, the
+/// owner's to change from the dashboard. No row means nothing is shown.
+model AppUpdate {
+  /// The platform: "android".
+  id          String   @id
+  /// "off", "optional" or "required", held by a CHECK in the migration.
+  mode        String   @default("off")
+  version     String
+  build       Int
+  notes       String[]
+  updatedById String?
+  updatedAt   DateTime @updatedAt
 }
 
 /// A push notification the owner sent from the dashboard, and how its delivery went.

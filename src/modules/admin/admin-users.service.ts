@@ -47,6 +47,9 @@ const SUMMARY = {
 
 const DAY_MS = 86_400_000;
 
+/** What a gift says when the admin wrote nothing. */
+const GIFT_THANKS = 'Thank you for creating with us.';
+
 /** What the dashboard does to app users: find, inspect, adjust, suspend, delete. */
 @Injectable()
 export class AdminUsersService {
@@ -92,16 +95,37 @@ export class AdminUsersService {
     return this.credits.history(id, cursor, limit);
   }
 
-  async adjust(id: string, amount: number, reason: string, adminId: string): Promise<{ balance: number }> {
+  /**
+   * Adds or takes away credits. With a [gift], they are shown to the user as one: made in the
+   * ledger entry's own transaction, so there is never a gift without its credits.
+   */
+  async adjust(
+    id: string,
+    amount: number,
+    reason: string,
+    adminId: string,
+    gift?: { message?: string },
+  ): Promise<{ balance: number }> {
+    if (gift && amount < 0) {
+      throw appError(HttpStatus.UNPROCESSABLE_ENTITY, ErrorCode.VALIDATION_FAILED, 'Only credits you add can be a gift.');
+    }
+    const entry = {
+      userId: id,
+      type: CreditTxType.admin_adjustment,
+      amount,
+      reference: randomUUID(),
+      metadata: { reason, adminId },
+    };
+    const message = gift?.message || GIFT_THANKS;
     let balance: number;
     try {
-      const { transaction } = await this.ledger.post({
-        userId: id,
-        type: CreditTxType.admin_adjustment,
-        amount,
-        reference: randomUUID(),
-        metadata: { reason, adminId },
-      });
+      const { transaction } = gift
+        ? await this.prisma.$transaction(async (tx) => {
+            const posted = await this.ledger.post(entry, tx);
+            await tx.creditGift.create({ data: { userId: id, transactionId: posted.transaction.id, amount, message } });
+            return posted;
+          })
+        : await this.ledger.post(entry);
       balance = transaction.balanceAfter;
     } catch (error) {
       if (error instanceof HttpException && error.getStatus() === HttpStatus.PAYMENT_REQUIRED) {
@@ -118,10 +142,10 @@ export class AdminUsersService {
     await this.audit.record({
       actorId: adminId,
       actorType: 'admin',
-      action: 'credits.adjusted',
+      action: gift ? 'credits.gifted' : 'credits.adjusted',
       entityType: 'User',
       entityId: id,
-      after: { amount, reason },
+      after: { amount, reason, ...(gift ? { message } : {}) },
     });
     return { balance };
   }

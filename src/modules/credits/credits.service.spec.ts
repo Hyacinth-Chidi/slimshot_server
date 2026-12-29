@@ -28,12 +28,12 @@ describe('CreditsService', () => {
   });
 
   it('pages the history newest first with a cursor', async () => {
-    const rows = [{ id: 't3' }, { id: 't2' }, { id: 't1' }];
+    const rows = [{ id: 't3', gift: null }, { id: 't2', gift: { id: 'g1' } }, { id: 't1' }];
     const { svc, prisma } = build(0, rows);
     await expect(svc.history('u1', undefined, 2)).resolves.toEqual({
       items: [
-        { id: 't3', feature: null },
-        { id: 't2', feature: null },
+        { id: 't3', feature: null, gift: false },
+        { id: 't2', feature: null, gift: true },
       ],
       nextCursor: 't2',
     });
@@ -41,7 +41,7 @@ describe('CreditsService', () => {
       where: { userId: 'u1' },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: 3,
-      select: { id: true, type: true, amount: true, balanceAfter: true, createdAt: true, reference: true, metadata: true },
+      select: { id: true, type: true, amount: true, balanceAfter: true, createdAt: true, reference: true, metadata: true, gift: { select: { id: true } } },
     });
 
     await svc.history('u1', 't2', 2);
@@ -52,7 +52,7 @@ describe('CreditsService', () => {
 
   it('reports no next page on the last page', async () => {
     await expect(build(0, [{ id: 't1' }]).svc.history('u1', undefined, 2)).resolves.toEqual({
-      items: [{ id: 't1', feature: null }],
+      items: [{ id: 't1', feature: null, gift: false }],
       nextCursor: null,
     });
   });
